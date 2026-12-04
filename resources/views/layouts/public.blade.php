@@ -47,6 +47,13 @@
             <a href="{{ route('public.about') }}" class="{{ request()->routeIs('public.about') ? 'on' : '' }}">همکاری با ما</a>
             <a href="{{ route('public.consult') }}" class="{{ request()->routeIs('public.consult') ? 'on' : '' }}">پشتیبانی</a>
             <a href="{{ route('public.contact') }}" class="{{ request()->routeIs('public.contact') ? 'on' : '' }}">ارتباط با ما</a>
+            @guest
+                <a class="pub-mobile-auth" href="{{ route('login') }}">ورود به پنل</a>
+                <a class="pub-mobile-auth" href="{{ route('register') }}">ثبت نام</a>
+            @endguest
+            @auth
+                <a class="pub-mobile-auth" href="{{ route('admin.dashboard') }}">پنل مدیریت</a>
+            @endauth
         </nav>
         <a href="{{ route('public.home') }}" class="pub-brand">
             <span class="pub-brand-row">
@@ -62,7 +69,7 @@
             @auth
                 <a href="{{ route('admin.dashboard') }}" class="pub-btn pub-btn-gold"><x-icon name="user"/> پنل مدیریت</a>
             @endauth
-            <button type="button" class="pub-burger" id="pub-nav-toggle" aria-label="منو">☰</button>
+            <button type="button" class="pub-burger" id="pub-nav-toggle" aria-label="منو" aria-controls="pub-nav" aria-expanded="false">☰</button>
         </div>
     </div>
 </header>
@@ -120,11 +127,47 @@
     <div class="pub-container pub-copy">© {{ to_fa(j_date(now(), 'Y')) }} — تمام حقوق برای {{ setting('site_name', 'ایده‌بان الماس') }} محفوظ است.</div>
 </footer>
 
+<nav class="mobile-bottom-nav" aria-label="دسترسی سریع موبایل">
+    <a href="{{ route('public.home') }}" @class(['mobile-bottom-nav-item', 'on' => request()->routeIs('public.home')]) @if(request()->routeIs('public.home')) aria-current="page" @endif>
+        <x-icon name="home"/>
+        <span>خانه</span>
+    </a>
+    <a href="{{ route('public.products.index') }}" @class(['mobile-bottom-nav-item', 'on' => request()->routeIs('public.products.*')]) @if(request()->routeIs('public.products.*')) aria-current="page" @endif>
+        <x-icon name="box"/>
+        <span>محصولات</span>
+    </a>
+    <a href="{{ route('public.pricing') }}" @class(['mobile-bottom-nav-item', 'on' => request()->routeIs('public.pricing')]) @if(request()->routeIs('public.pricing')) aria-current="page" @endif>
+        <x-icon name="wallet"/>
+        <span>تعرفه</span>
+    </a>
+    <a href="{{ route('public.consult') }}" @class(['mobile-bottom-nav-item', 'on' => request()->routeIs('public.consult')]) @if(request()->routeIs('public.consult')) aria-current="page" @endif>
+        <x-icon name="chat"/>
+        <span>مشاوره</span>
+    </a>
+    <a href="{{ route('public.contact') }}" @class(['mobile-bottom-nav-item', 'on' => request()->routeIs('public.contact')]) @if(request()->routeIs('public.contact')) aria-current="page" @endif>
+        <x-icon name="phone"/>
+        <span>تماس</span>
+    </a>
+    @auth
+        <a href="{{ route('admin.dashboard') }}" @class(['mobile-bottom-nav-item', 'on' => request()->routeIs('admin.*')]) @if(request()->routeIs('admin.*')) aria-current="page" @endif>
+            <x-icon name="user"/>
+            <span>حساب</span>
+        </a>
+    @else
+        <a href="{{ route('login') }}" @class(['mobile-bottom-nav-item', 'on' => request()->routeIs('login', 'register')]) @if(request()->routeIs('login', 'register')) aria-current="page" @endif>
+            <x-icon name="user"/>
+            <span>ورود</span>
+        </a>
+    @endauth
+</nav>
+
     @stack('scripts')
 <script>
     document.getElementById('pub-nav-toggle')?.addEventListener('click', () => {
-        document.getElementById('pub-nav')?.classList.toggle('open');
-        document.getElementById('pub-actions')?.classList.toggle('open');
+        const nav = document.getElementById('pub-nav');
+        const toggle = document.getElementById('pub-nav-toggle');
+        const isOpen = nav?.classList.toggle('open') ?? false;
+        toggle?.setAttribute('aria-expanded', String(isOpen));
     });
 </script>
 </body>

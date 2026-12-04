@@ -28,6 +28,7 @@ class PublicProductController extends Controller
             return (object) [
                 'plan'   => $plan,
                 'amount' => $price?->amount,
+                'price'  => $price,
             ];
         });
 
@@ -45,14 +46,21 @@ class PublicProductController extends Controller
             ->get();
 
         $rows = $products->map(function ($product) {
-            $plans = $product->activePlans->map(fn ($plan) => (object) [
-                'plan'   => $plan,
-                'amount' => $product->currentPrice($plan->id)?->amount,
-            ]);
+            $plans = $product->activePlans->map(function ($plan) use ($product) {
+                $price = $product->currentPrice($plan->id);
+
+                return (object) [
+                    'plan'   => $plan,
+                    'amount' => $price?->amount,
+                    'price'  => $price,
+                ];
+            });
+            $basePrice = $product->currentPrice();
 
             return (object) [
                 'product'   => $product,
-                'basePrice' => $product->currentPrice()?->amount,
+                'basePrice' => $basePrice?->amount,
+                'baseTariff' => $basePrice,
                 'plans'     => $plans,
             ];
         });

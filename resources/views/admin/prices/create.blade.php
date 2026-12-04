@@ -5,14 +5,14 @@
     <div class="page-h"><div><h1>ثبت تعرفه جدید</h1><p>مبلغ به تومان وارد می‌شود و در سامانه به ریال ذخیره می‌گردد</p></div></div>
 
     <div class="card" style="padding:20px;max-width:640px">
-        <form method="POST" action="{{ route('admin.prices.store') }}" class="form-grid">
+        <form method="POST" action="{{ route('admin.prices.store') }}" class="form-grid" enctype="multipart/form-data">
             @csrf
             <div class="fg">
                 <label for="product_id">محصول <span class="req">*</span></label>
                 <select id="product_id" name="product_id" data-plan-picker required>
                     <option value="">— انتخاب محصول —</option>
                     @foreach($products as $p)
-                        <option value="{{ $p->id }}" @selected(old('product_id') == $p->id)>{{ $p->name }}</option>
+                        <option value="{{ $p->id }}" @selected(old('product_id', $selectedProductId) == $p->id)>{{ $p->name }}</option>
                     @endforeach
                 </select>
                 @error('product_id')<div class="err">{{ $message }}</div>@enderror
@@ -34,6 +34,11 @@
             <div class="fg">
                 <label for="note">یادداشت <small>(دلیل تغییر تعرفه — توصیه می‌شود)</small></label>
                 <input type="text" id="note" name="note" value="{{ old('note') }}">
+            </div>
+            <div class="fg">
+                <label for="image">تصویر تعرفه <small>(اختیاری؛ حداکثر ۴ مگابایت)</small></label>
+                <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                @error('image')<div class="err">{{ $message }}</div>@enderror
             </div>
             <div>
                 <button type="submit" class="btn btn-gold">ثبت تعرفه</button>

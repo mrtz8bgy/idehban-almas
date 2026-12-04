@@ -39,6 +39,7 @@ class CatalogService
                 'is_active'   => $canApprove,
                 'approved_by' => $canApprove ? $actor->id : null,
                 'note'        => $data['note'] ?? null,
+                'image_path'  => $data['image_path'] ?? null,
             ]);
 
             $this->audit->record('price.created', 'catalog', $price, [], [

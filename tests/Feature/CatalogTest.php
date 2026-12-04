@@ -8,6 +8,8 @@ use App\Models\ProductPrice;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CatalogTest extends TestCase
@@ -34,6 +36,20 @@ class CatalogTest extends TestCase
         foreach (['/', '/products', '/pricing', '/about-us', '/contact-us', '/consult'] as $path) {
             $this->get($path)->assertOk();
         }
+    }
+
+    public function test_mobile_navigation_has_quick_links_and_marks_current_page(): void
+    {
+        $this->get('/pricing')
+            ->assertOk()
+            ->assertSee('aria-label="دسترسی سریع موبایل"', false)
+            ->assertSee('href="'.route('public.products.index').'"', false)
+            ->assertSee('href="'.route('public.pricing').'"', false)
+            ->assertSee('class="mobile-bottom-nav-item on"', false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('href="'.route('public.consult').'"', false)
+            ->assertSee('href="'.route('public.contact').'"', false)
+            ->assertSee('href="'.route('login').'"', false);
     }
 
     public function test_public_products_listing_shows_published_products_with_price(): void
@@ -119,6 +135,94 @@ class CatalogTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'product.created', 'module' => 'catalog']);
     }
 
+    public function test_admin_can_upload_product_image_and_public_pages_display_it(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.products.store'), [
+                'name' => 'فروشگاه آزمایشی',
+                'slug' => 'image-shop',
+                'is_published' => 1,
+                'sort' => 0,
+                'image' => UploadedFile::fake()->image('product.png'),
+            ])
+            ->assertRedirect();
+
+        $product = Product::where('slug', 'image-shop')->firstOrFail();
+        $this->assertStringStartsWith('storage/products/', $product->image_path);
+        Storage::disk('public')->assertExists(substr($product->image_path, strlen('storage/')));
+
+        $imageUrl = asset($product->image_path);
+        $this->get('/')->assertOk()->assertSee($imageUrl, false);
+        $this->get('/products')->assertOk()->assertSee($imageUrl, false);
+        $this->get('/products/image-shop')->assertOk()->assertSee($imageUrl, false);
+    }
+
+    public function test_product_edit_form_updates_product_and_image_using_put(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/old-image.png', 'old image');
+
+        $product = Product::create([
+            'code' => 'PRD-EDITIMAGE',
+            'name' => 'محصول قبلی',
+            'slug' => 'old-image-product',
+            'image_path' => 'storage/products/old-image.png',
+            'is_published' => true,
+            'sort' => 0,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.products.edit', $product))
+            ->assertOk()
+            ->assertSee('name="_method" value="PUT"', false);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.products.update', $product), [
+                'name' => 'محصول ویرایش‌شده',
+                'slug' => 'updated-image-product',
+                'is_published' => 1,
+                'sort' => 0,
+                'image' => UploadedFile::fake()->image('updated-product.png'),
+            ])
+            ->assertRedirect(route('admin.products.show', $product));
+
+        $product->refresh();
+        $this->assertSame('محصول ویرایش‌شده', $product->name);
+        $this->assertSame('updated-image-product', $product->slug);
+        $this->assertStringStartsWith('storage/products/', $product->image_path);
+        Storage::disk('public')->assertMissing('products/old-image.png');
+        Storage::disk('public')->assertExists(substr($product->image_path, strlen('storage/')));
+    }
+
+    public function test_product_update_accepts_post_from_an_already_open_edit_form(): void
+    {
+        Storage::fake('public');
+        $product = Product::create([
+            'code' => 'PRD-POSTEDIT',
+            'name' => 'محصول قبلی',
+            'slug' => 'post-edit-product',
+            'is_published' => true,
+            'sort' => 0,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.products.update.compat', $product), [
+                'name' => 'محصول ویرایش‌شده با فرم باز',
+                'slug' => 'post-edit-product-updated',
+                'is_published' => 1,
+                'sort' => 0,
+                'image' => UploadedFile::fake()->image('post-updated-product.png'),
+            ])
+            ->assertRedirect(route('admin.products.show', $product));
+
+        $product->refresh();
+        $this->assertSame('محصول ویرایش‌شده با فرم باز', $product->name);
+        $this->assertStringStartsWith('storage/products/', $product->image_path);
+        Storage::disk('public')->assertExists(substr($product->image_path, strlen('storage/')));
+    }
+
     public function test_duplicate_slug_is_rejected(): void
     {
         $this->actingAs($this->admin)
@@ -171,6 +275,64 @@ class CatalogTest extends TestCase
         $this->assertTrue((bool) $new->is_active); // تعرفه جدید فعال
         $this->assertEquals(450_000_000, $new->amount); // ریال
         $this->assertDatabaseHas('audit_logs', ['action' => 'price.created']);
+    }
+
+    public function test_admin_can_upload_update_display_and_delete_tariff_image(): void
+    {
+        Storage::fake('public');
+        $product = Product::where('slug', 'wordpress-shop')->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.prices.store'), [
+                'product_id' => $product->id,
+                'plan_id' => $product->activePlans()->firstOrFail()->id,
+                'amount' => '45000000',
+                'image' => UploadedFile::fake()->image('tariff.png'),
+            ])
+            ->assertRedirect();
+
+        $price = ProductPrice::where('product_id', $product->id)->latest('id')->firstOrFail();
+        $originalImage = $price->image_path;
+        Storage::disk('public')->assertExists(substr($originalImage, strlen('storage/')));
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.prices.edit', $price))
+            ->assertOk();
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.prices.update', $price), [
+                'amount' => '46000000',
+                'note' => 'به‌روزرسانی تصویر',
+                'image' => UploadedFile::fake()->image('updated-tariff.png'),
+            ])
+            ->assertRedirect(route('admin.prices.index'));
+
+        $price->refresh();
+        $this->assertSame(460_000_000, $price->amount);
+        $this->assertNotSame($originalImage, $price->image_path);
+        Storage::disk('public')->assertMissing(substr($originalImage, strlen('storage/')));
+        Storage::disk('public')->assertExists(substr($price->image_path, strlen('storage/')));
+        $this->get('/pricing')->assertOk()->assertSee(asset($price->image_path), false);
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.prices.destroy', $price))
+            ->assertRedirect(route('admin.prices.index'));
+
+        $this->assertDatabaseMissing('product_prices', ['id' => $price->id]);
+        Storage::disk('public')->assertMissing(substr($price->image_path, strlen('storage/')));
+        $this->assertDatabaseHas('audit_logs', ['action' => 'price.updated', 'module' => 'catalog']);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'price.deleted', 'module' => 'catalog']);
+    }
+
+    public function test_price_delete_requires_delete_permission(): void
+    {
+        $price = ProductPrice::firstOrFail();
+
+        $this->actingAs($this->agent)
+            ->delete(route('admin.prices.destroy', $price))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('product_prices', ['id' => $price->id]);
     }
 
     public function test_price_without_approve_permission_stays_pending(): void

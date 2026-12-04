@@ -1,5 +1,8 @@
-<form method="POST" action="{{ $action ?? route('admin.products.store') }}" class="form-grid" style="max-width:720px">
+<form method="POST" action="{{ $action ?? route('admin.products.store') }}" class="form-grid" enctype="multipart/form-data" style="max-width:720px">
     @csrf
+    @if(isset($product))
+        @method('PUT')
+    @endif
     <div class="fg">
         <label for="name">نام محصول <span class="req">*</span></label>
         <input type="text" id="name" name="name" value="{{ old('name', $product->name ?? '') }}" required>
@@ -24,6 +27,18 @@
         <label for="summary">خلاصه معرفی <small>(نمایش در کارت محصولات سایت)</small></label>
         <textarea id="summary" name="summary" rows="2">{{ old('summary', $product->summary ?? '') }}</textarea>
         @error('summary')<div class="err">{{ $message }}</div>@enderror
+    </div>
+    <div class="fg">
+        <label for="image">تصویر محصول <small>(jpg، png یا webp؛ حداکثر ۴ مگابایت)</small></label>
+        <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+        @error('image')<div class="err">{{ $message }}</div>@enderror
+        @if(! empty($product?->image_path))
+            <img src="{{ asset($product->image_path) }}" alt="{{ $product->name }}" style="width:160px;height:110px;object-fit:cover;border-radius:10px;margin-top:8px">
+            <label style="display:flex;align-items:center;gap:8px;margin-top:8px">
+                <input type="checkbox" name="remove_image" value="1" @checked(old('remove_image'))>
+                حذف تصویر فعلی
+            </label>
+        @endif
     </div>
     <div class="fg">
         <label for="description">شرح کامل محصول</label>

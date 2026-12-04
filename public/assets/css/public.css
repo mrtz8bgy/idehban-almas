@@ -177,6 +177,8 @@
 .pub-footer-col a{display:block;color:#8E8C84;font-size:12.5px;padding:3px 0}
 .pub-footer-col a:hover{color:var(--gold-2)}
 .pub-copy{border-top:1px solid var(--bd);padding:16px 20px;color:var(--t500);font-size:11.5px;text-align:center}
+.pub-mobile-auth{display:none}
+.mobile-bottom-nav{display:none}
 
 /* ---------- Responsive ---------- */
 @media(max-width:1020px){
@@ -184,13 +186,19 @@
   .stat-panel{position:static}
 }
 @media(max-width:900px){
+  .pub-topbar-in{justify-content:center}
+  .pub-topbar-in>.ghost,.pub-topbar-in>.cta,.pub-topbar-in>.grow,.pub-topbar .hide-sm{display:none}
   .pub-header-in{display:flex;justify-content:space-between;height:64px}
   .pub-brand{grid-column:auto;flex-direction:row;align-items:center;gap:10px}
   .pub-brand small{display:none}
-  .pub-nav{position:absolute;top:64px;right:0;left:0;background:#0B0C11;border-bottom:1px solid var(--bd);flex-direction:column;padding:14px 20px;display:none;gap:4px;align-items:stretch}
+  .pub-nav{position:absolute;top:100%;right:0;left:0;z-index:51;max-height:calc(100vh - 64px);overflow-y:auto;background:#0B0C11;border-bottom:1px solid var(--bd);flex-direction:column;padding:12px 20px;display:none;gap:4px;align-items:stretch}
   .pub-nav.open{display:flex}
   .pub-nav a{padding:10px 4px;border-bottom:0}
-  .pub-actions.open{position:absolute;top:64px;right:0;left:0;background:#0B0C11;border-bottom:1px solid var(--bd);padding:14px 20px;display:flex;flex-direction:column;align-items:stretch;z-index:51}
+  .pub-nav .pub-dd{display:block}
+  .pub-nav .pub-dd-menu{position:static;display:flex;min-width:0;padding:2px 12px 8px;background:transparent;border:0;border-radius:0;box-shadow:none}
+  .pub-nav .pub-dd-menu a{padding:8px 10px}
+  .pub-mobile-auth{display:block;border-top:1px solid var(--bd)!important;color:var(--gold-2)!important}
+  .pub-actions>a{display:none}
   .pub-burger{display:inline-flex;align-items:center;justify-content:center}
   .pub-footer-in{grid-template-columns:1fr}
   .hero h1{font-size:32px}
@@ -200,7 +208,81 @@
 }
 @media(max-width:560px){
   .feat-cards{grid-template-columns:1fr}
-  .pub-topbar .hide-sm{display:none}
+}
+@media(max-width:640px){
+  .pub-container{padding-right:16px;padding-left:16px}
+  .pub-topbar-in{height:30px;gap:0}
+  .pub-header-in{height:60px}
+  .pub-brand-row{gap:7px}
+  .pub-brand b{font-size:17px}
+  .dm-logo{width:36px;height:36px}
+  .pub-burger{width:42px;height:42px;font-size:18px}
+  .pub-nav{max-height:calc(100vh - 60px);padding:10px 16px}
+  .page-hero{padding:30px 0}
+  .page-hero h1{font-size:clamp(22px,6vw,27px);line-height:1.5}
+  .page-hero p{font-size:12px;line-height:1.9}
+  .section{padding:42px 0}
+  .section>.pub-container{min-width:0}
+  .hero{padding:52px 0 70px}
+  .hero h1{font-size:clamp(26px,7vw,32px);line-height:1.45}
+  .hero h2{font-size:17px}
+  .hero p{font-size:13px;padding:0 4px}
+  .hero-cta{gap:10px;margin-top:22px}
+  .hero-cta .pub-btn{min-height:44px;padding:10px 18px}
+  .prod-grid{grid-template-columns:minmax(0,1fr)}
+  .prod-card{padding:17px}
+  .detail-card,.order-box,.pub-form{padding:18px}
+  .success-box{padding:24px 18px}
+  .pub-footer{margin-top:42px;padding-top:32px}
+  .pub-footer-in{gap:22px;padding-bottom:24px}
+  .pub-copy{padding:14px 16px;font-size:10.5px}
+  .cta-strip{padding:22px 0}
+  .cta-strip-in .msg{font-size:13px;line-height:1.9}
+  .price-table{display:block;overflow:visible;font-size:12px}
+  .price-table thead{display:none}
+  .price-table tbody{display:grid;gap:10px;padding:10px}
+  .price-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:12px;background:rgba(255,255,255,.015);border:1px solid var(--bd);border-radius:12px}
+  .price-table tbody td{min-width:0;padding:0;border:0;font-size:12px;overflow-wrap:anywhere}
+  .price-table tbody td:first-child{grid-column:1/-1;font-size:13px;line-height:1.8}
+  .price-table tbody td:nth-child(2){grid-column:1;grid-row:2}
+  .price-table tbody td:nth-child(2) img{width:64px;height:48px;max-width:100%;object-fit:cover}
+  .price-table tbody td:nth-child(3){grid-column:2;grid-row:2;text-align:left;white-space:normal}
+  .price-table tbody td:nth-child(4){grid-column:1/-1}
+  .price-table tbody td:nth-child(4) .pub-btn{min-height:40px;padding:8px 16px}
+  .mobile-bottom-nav{
+    position:fixed;
+    right:0;
+    bottom:0;
+    left:0;
+    z-index:100;
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top:1px solid rgba(212,175,55,.24);
+    background:rgba(10,11,15,.96);
+    box-shadow:0 -8px 26px rgba(0,0,0,.32);
+    backdrop-filter:blur(16px);
+  }
+  .mobile-bottom-nav-item{
+    display:flex;
+    min-width:0;
+    min-height:50px;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    border-radius:10px;
+    color:#9B998F;
+    font-size:10px;
+    font-weight:600;
+    line-height:1.2;
+    text-decoration:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mobile-bottom-nav-item .ic{width:19px;height:19px}
+  .mobile-bottom-nav-item.on{color:var(--gold-2)}
+  .mobile-bottom-nav-item.on .ic{filter:drop-shadow(0 0 5px rgba(212,175,55,.45))}
+  .mobile-bottom-nav-item:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 }
 
 /* ===== اسلایدر Hero و تصاویر سایت (ورود اطلاعات اولیه — هویت تیره/طلایی) ===== */

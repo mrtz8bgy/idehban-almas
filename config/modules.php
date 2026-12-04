@@ -72,7 +72,7 @@ return [
             'phase'    => 3,
             'entities' => [
                 'product'  => ['title' => 'محصولات', 'actions' => ['view', 'create', 'edit', 'delete']],
-                'price'    => ['title' => 'تعرفه‌ها', 'actions' => ['view', 'create', 'edit', 'approve']],
+                'price'    => ['title' => 'تعرفه‌ها', 'actions' => ['view', 'create', 'edit', 'delete', 'approve']],
                 'discount' => ['title' => 'تخفیف‌ها', 'actions' => ['view', 'create', 'edit', 'delete', 'approve']],
                 'campaign' => ['title' => 'کمپین‌ها', 'actions' => ['view', 'create', 'edit', 'delete']],
             ],

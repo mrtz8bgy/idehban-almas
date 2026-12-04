@@ -17,12 +17,13 @@
                         <x-icon name="diamond"/> {{ $row->product->name }}
                     </h2>
                     <table class="price-table">
-                        <thead><tr><th>پلن / شرح</th><th>مبلغ</th><th></th></tr></thead>
+                        <thead><tr><th>پلن / شرح</th><th>تصویر</th><th>مبلغ</th><th></th></tr></thead>
                         <tbody>
                             @if($row->plans->isNotEmpty())
                                 @foreach($row->plans as $r)
                                     <tr>
                                         <td><b>{{ $r->plan->title }}</b>@if($r->plan->description)<small class="pub-muted block">{{ $r->plan->description }}</small>@endif</td>
+                                        <td>@if($r->price?->image_path)<img src="{{ asset($r->price->image_path) }}" alt="{{ $r->plan->title }}" loading="lazy" style="width:64px;height:48px;object-fit:cover;border-radius:8px">@else — @endif</td>
                                         <td class="amount">{{ $r->amount ? money_fa($r->amount) : 'استعلام قیمت' }}</td>
                                         <td><a href="{{ route('public.order.show', $row->product->slug) }}" class="pub-btn pub-btn-sec">سفارش</a></td>
                                     </tr>
@@ -30,6 +31,7 @@
                             @elseif($row->basePrice)
                                 <tr>
                                     <td><b>قیمت پایه</b></td>
+                                    <td>@if($row->baseTariff?->image_path)<img src="{{ asset($row->baseTariff->image_path) }}" alt="تعرفه پایه {{ $row->product->name }}" loading="lazy" style="width:64px;height:48px;object-fit:cover;border-radius:8px">@else — @endif</td>
                                     <td class="amount">{{ money_fa($row->basePrice) }}</td>
                                     <td><a href="{{ route('public.order.show', $row->product->slug) }}" class="pub-btn pub-btn-sec">سفارش</a></td>
                                 </tr>

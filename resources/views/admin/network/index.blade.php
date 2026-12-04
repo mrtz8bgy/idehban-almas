@@ -42,7 +42,7 @@
                         <select name="user_id" required>
                             <option value="">— انتخاب کاربر —</option>
                             @foreach($users as $u)
-                                <option value="{{ $u->id }}">{{ $u->fullname }} ({{ $u->code }})</option>
+                                <option value="{{ $u->id }}">{{ $u->fullname }} ({{ $u->mobile }})</option>
                             @endforeach
                         </select>
                     </div>

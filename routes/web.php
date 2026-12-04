@@ -270,6 +270,8 @@ Route::get('/products/{product}/edit', [ProductController::class, 'edit'])
     ->middleware('permission:catalog.product.view')->name('products.edit');
 Route::put('/products/{product}', [ProductController::class, 'update'])
     ->middleware('permission:catalog.product.edit')->name('products.update');
+Route::post('/products/{product}', [ProductController::class, 'update'])
+    ->middleware('permission:catalog.product.edit')->name('products.update.compat');
 Route::delete('/products/{product}', [ProductController::class, 'destroy'])
     ->middleware('permission:catalog.product.delete')->name('products.destroy');
 Route::post('/products/{product}/publish', [ProductController::class, 'togglePublish'])
@@ -286,6 +288,12 @@ Route::get('/prices/create', [PriceController::class, 'create'])
     ->middleware('permission:catalog.price.create')->name('prices.create');
 Route::post('/prices', [PriceController::class, 'store'])
     ->middleware('permission:catalog.price.create')->name('prices.store');
+Route::get('/prices/{price}/edit', [PriceController::class, 'edit'])
+    ->middleware('permission:catalog.price.edit')->name('prices.edit');
+Route::put('/prices/{price}', [PriceController::class, 'update'])
+    ->middleware('permission:catalog.price.edit')->name('prices.update');
+Route::delete('/prices/{price}', [PriceController::class, 'destroy'])
+    ->middleware('permission:catalog.price.delete')->name('prices.destroy');
 Route::post('/prices/{price}/approve', [PriceController::class, 'approve'])
     ->middleware('permission:catalog.price.approve')->name('prices.approve');
 

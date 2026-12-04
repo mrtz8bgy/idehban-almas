@@ -489,7 +489,8 @@ class MlmTest extends TestCase
         $this->actingAs($this->marketing)
             ->get(route('admin.network.index'))
             ->assertOk()
-            ->assertSee('ALM-');
+            ->assertSee('ALM-')
+            ->assertSee($this->marketing->mobile);
     }
 
     public function test_permission_registry_includes_phase4_permissions(): void

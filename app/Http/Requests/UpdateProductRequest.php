@@ -32,6 +32,8 @@ class UpdateProductRequest extends FormRequest
             'description'        => ['nullable', 'string', 'max:10000'],
             'execution_time_note'=> ['nullable', 'string', 'max:190'],
             'support_terms'      => ['nullable', 'string', 'max:190'],
+            'image'              => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'remove_image'       => ['nullable', 'boolean'],
             'is_published'       => ['required', 'boolean'],
             'sort'               => ['required', 'integer', 'min:0'],
         ];

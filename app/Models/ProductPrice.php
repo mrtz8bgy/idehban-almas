@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class ProductPrice extends Model
 {
     protected $fillable = [
-        'product_id', 'plan_id', 'amount', 'valid_from', 'valid_to', 'is_active', 'approved_by', 'note',
+        'product_id', 'plan_id', 'amount', 'valid_from', 'valid_to', 'is_active', 'approved_by', 'note', 'image_path',
     ];
 
     protected function casts(): array

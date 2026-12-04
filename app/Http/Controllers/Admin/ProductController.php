@@ -12,7 +12,12 @@ use Illuminate\Support\Str;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use RuntimeException;
+use Throwable;
 
 class ProductController extends Controller
 {
@@ -58,9 +63,26 @@ class ProductController extends Controller
     public function store(StoreProductRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $image = $data['image'] ?? null;
+        unset($data['image']);
+
         $data['code'] = 'PRD-'.Str::upper(Str::random(8));
-        $product = Product::create($data);
-        $this->audit->record('product.created', 'catalog', $product, [], ['name' => $product->name]);
+        $storedImagePath = $image ? $this->storeImage($image) : null;
+        if ($storedImagePath) {
+            $data['image_path'] = $storedImagePath;
+        }
+
+        try {
+            $product = DB::transaction(function () use ($data) {
+                $product = Product::create($data);
+                $this->audit->record('product.created', 'catalog', $product, [], ['name' => $product->name]);
+
+                return $product;
+            });
+        } catch (Throwable $exception) {
+            $this->deleteImage($storedImagePath);
+            throw $exception;
+        }
 
         return redirect()->route('admin.products.show', $product)
             ->with('success', "محصول «{$product->name}» ایجاد شد. اکنون تعرفه آن را ثبت کنید.");
@@ -89,12 +111,36 @@ class ProductController extends Controller
 
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
-        $original = $product->getOriginal();
-        $product->update($request->validated());
+        $data = $request->validated();
+        $image = $data['image'] ?? null;
+        $removeImage = (bool) ($data['remove_image'] ?? false);
+        unset($data['image'], $data['remove_image']);
 
-        [$old, $new] = AuditService::diff($product, $original);
-        if ($old !== []) {
-            $this->audit->record('product.updated', 'catalog', $product, $old, $new);
+        $oldImagePath = $product->image_path;
+        $storedImagePath = $image ? $this->storeImage($image) : null;
+        if ($storedImagePath) {
+            $data['image_path'] = $storedImagePath;
+        } elseif ($removeImage) {
+            $data['image_path'] = null;
+        }
+
+        try {
+            DB::transaction(function () use ($product, $data) {
+                $original = $product->getOriginal();
+                $product->update($data);
+
+                [$old, $new] = AuditService::diff($product, $original);
+                if ($old !== []) {
+                    $this->audit->record('product.updated', 'catalog', $product, $old, $new);
+                }
+            });
+        } catch (Throwable $exception) {
+            $this->deleteImage($storedImagePath);
+            throw $exception;
+        }
+
+        if ($oldImagePath !== $product->fresh()->image_path) {
+            $this->deleteImage($oldImagePath);
         }
 
         return redirect()->route('admin.products.show', $product)->with('success', 'محصول به‌روزرسانی شد.');
@@ -107,8 +153,10 @@ class ProductController extends Controller
         }
 
         $name = $product->name;
+        $imagePath = $product->image_path;
         $product->delete();
         $this->audit->record('product.deleted', 'catalog', $product, ['name' => $name], []);
+        $this->deleteImage($imagePath);
 
         return redirect()->route('admin.products.index')->with('success', 'محصول حذف شد.');
     }
@@ -145,5 +193,26 @@ class ProductController extends Controller
         $this->audit->record('product.feature_removed', 'catalog', $product, ['title' => $title], []);
 
         return back()->with('success', 'امکان حذف شد.');
+    }
+
+    protected function storeImage(UploadedFile $image): string
+    {
+        $path = $image->storePublicly('products', 'public');
+        if (! $path) {
+            throw new RuntimeException('ذخیره تصویر محصول انجام نشد.');
+        }
+
+        return 'storage/'.$path;
+    }
+
+    protected function deleteImage(?string $imagePath): void
+    {
+        if ($imagePath && str_starts_with($imagePath, 'storage/products/')) {
+            $disk = Storage::disk('public');
+            $path = substr($imagePath, strlen('storage/'));
+            if ($disk->exists($path) && ! $disk->delete($path)) {
+                throw new RuntimeException('حذف تصویر محصول انجام نشد.');
+            }
+        }
     }
 }

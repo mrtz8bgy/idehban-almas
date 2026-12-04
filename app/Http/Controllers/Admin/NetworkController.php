@@ -55,7 +55,7 @@ class NetworkController extends Controller
 
         // کاربران بدون پروفایل بازاریاب — برای افزودن (مدیر شبکه)
         $users = $user->can('mlm.network.manage')
-            ? User::where('status', 'active')->whereDoesntHave('marketer')->orderBy('fullname')->get(['id', 'code', 'fullname'])
+            ? User::where('status', 'active')->whereDoesntHave('marketer')->orderBy('fullname')->get(['id', 'mobile', 'fullname'])
             : collect();
 
         return view('admin.network.index', [

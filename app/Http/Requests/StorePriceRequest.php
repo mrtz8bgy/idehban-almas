@@ -25,6 +25,7 @@ class StorePriceRequest extends FormRequest
             'plan_id'    => ['nullable', 'integer'],
             'amount'     => ['required', 'numeric', 'min:1000'],
             'note'       => ['nullable', 'string', 'max:500'],
+            'image'      => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }
 
@@ -34,6 +35,9 @@ class StorePriceRequest extends FormRequest
             'amount.required' => 'مبلغ تعرفه الزامی است.',
             'amount.min'      => 'مبلغ تعرفه حداقل باید یک مقدار معنادار باشد.',
             'product_id.required' => 'انتخاب محصول الزامی است.',
+            'image.image' => 'فایل ارسالی باید تصویر باشد.',
+            'image.mimes' => 'فرمت تصویر باید jpg، jpeg، png یا webp باشد.',
+            'image.max' => 'حجم تصویر حداکثر ۴ مگابایت است.',
         ];
     }
 }

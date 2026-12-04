@@ -10,24 +10,24 @@
 </head>
 <body class="public-body">
 
-{{-- نوار بالا: وضعیت پشتیبانی + راه‌های تماس (از تنظیمات) + حساب کاربری --}}
+{{-- نوار بالا: حساب کاربری + راه‌های تماس (از تنظیمات) + وضعیت پشتیبانی --}}
 <div class="pub-topbar">
     <div class="pub-container pub-topbar-in">
-        <span class="live"><span class="dot"></span> پشتیبانی آنلاین</span>
-        @if(setting('site_phone'))
-            <a href="tel:{{ setting('site_phone') }}" class="hide-sm" dir="ltr">☎ {{ setting('site_phone') }}</a>
-        @endif
+        @guest
+            <a href="{{ route('login') }}" class="ghost">ورود به پنل</a>
+            <a href="{{ route('register') }}" class="cta">ثبت نام</a>
+        @endguest
+        @auth
+            <a href="{{ route('admin.dashboard') }}" class="cta">پنل مدیریت</a>
+        @endauth
         @if(setting('site_email'))
             <a href="mailto:{{ setting('site_email') }}" class="hide-sm">✉ {{ setting('site_email') }}</a>
         @endif
+        @if(setting('site_phone'))
+            <a href="tel:{{ setting('site_phone') }}" class="hide-sm" dir="ltr">☎ {{ setting('site_phone') }}</a>
+        @endif
         <span class="grow"></span>
-        @auth
-            <a href="{{ route('admin.dashboard') }}" class="ghost">ورود به پنل</a>
-        @endauth
-        @guest
-            <a href="{{ route('login') }}" class="ghost">ورود به پنل</a>
-            <a href="{{ route('register') }}" class="cta">ثبت‌نام</a>
-        @endguest
+        <span class="live"><span class="dot"></span> پشتیبانی آنلاین</span>
     </div>
 </div>
 
@@ -36,9 +36,16 @@
     <div class="pub-container pub-header-in">
         <nav class="pub-nav" id="pub-nav">
             <a href="{{ route('public.home') }}" class="{{ request()->routeIs('public.home') ? 'on' : '' }}">صفحه اصلی</a>
-            <a href="{{ route('public.products.index') }}" class="{{ request()->routeIs('public.products.*') ? 'on' : '' }}">محصولات و خدمات</a>
-            <a href="{{ route('public.pricing') }}" class="{{ request()->routeIs('public.pricing') ? 'on' : '' }}">تعرفه‌ها</a>
+            <div class="pub-dd {{ request()->routeIs('public.products.*') || request()->routeIs('public.pricing') ? 'on' : '' }}">
+                <a href="{{ route('public.products.index') }}" class="{{ request()->routeIs('public.products.*') ? 'on' : '' }}">محصولات و خدمات <span class="car">▾</span></a>
+                <div class="pub-dd-menu">
+                    <a href="{{ route('public.products.index') }}">همه محصولات</a>
+                    <a href="{{ route('public.pricing') }}">تعرفه‌ها</a>
+                    <a href="{{ route('public.consult') }}">درخواست مشاوره</a>
+                </div>
+            </div>
             <a href="{{ route('public.about') }}" class="{{ request()->routeIs('public.about') ? 'on' : '' }}">همکاری با ما</a>
+            <a href="{{ route('public.consult') }}" class="{{ request()->routeIs('public.consult') ? 'on' : '' }}">پشتیبانی</a>
             <a href="{{ route('public.contact') }}" class="{{ request()->routeIs('public.contact') ? 'on' : '' }}">ارتباط با ما</a>
         </nav>
         <a href="{{ route('public.home') }}" class="pub-brand">
@@ -48,7 +55,13 @@
             </span>
         </a>
         <div class="pub-actions" id="pub-actions">
-            <a href="{{ route('public.consult') }}" class="pub-btn pub-btn-gold">درخواست مشاوره</a>
+            @guest
+                <a href="{{ route('login') }}" class="pub-ghost-btn"><x-icon name="user"/> ورود به پنل</a>
+                <a href="{{ route('register') }}" class="pub-btn pub-btn-gold"><x-icon name="user"/> ثبت نام</a>
+            @endguest
+            @auth
+                <a href="{{ route('admin.dashboard') }}" class="pub-btn pub-btn-gold"><x-icon name="user"/> پنل مدیریت</a>
+            @endauth
             <button type="button" class="pub-burger" id="pub-nav-toggle" aria-label="منو">☰</button>
         </div>
     </div>
@@ -69,14 +82,14 @@
     @yield('content')
 </main>
 
-{{-- نوار CTA پایین --}}
+{{-- نوار CTA پایین (طبق قالب مصوب) --}}
 <div class="cta-strip">
     <div class="pub-container cta-strip-in">
-        <div class="msg">
-            <x-icon name="chart"/>
-            <span>با {{ setting('site_name', 'ایده‌بان الماس') }}، آینده کسب‌وکار خود را هوشمندانه بسازید…</span>
-        </div>
         <a href="{{ route('public.consult') }}" class="pub-btn pub-btn-gold">همین حالا شروع کنید</a>
+        <div class="msg">
+            <span>با {{ setting('site_name', 'ایده‌بان الماس') }}، آینده کسب‌وکار خود را هوشمندانه بسازید…</span>
+            <x-icon name="chart"/>
+        </div>
     </div>
 </div>
 

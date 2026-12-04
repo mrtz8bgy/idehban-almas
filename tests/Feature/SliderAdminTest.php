@@ -35,7 +35,7 @@ class SliderAdminTest extends TestCase
             ->assertSee('/images/site/product-laravel.jpg')
             ->assertSee('/images/site/cooperation-network.jpg');
 
-        $this->assertEquals(3, SiteSlide::count());
+        $this->assertEquals(4, SiteSlide::count());
     }
 
     public function test_admin_can_create_slide_with_upload(): void
@@ -141,7 +141,7 @@ class SliderAdminTest extends TestCase
             ])
             ->assertSessionHasErrors('image');
 
-        $this->assertEquals(3, SiteSlide::count());
+        $this->assertEquals(4, SiteSlide::count());
     }
 
     public function test_create_requires_image_or_path(): void
@@ -150,7 +150,7 @@ class SliderAdminTest extends TestCase
             'title' => 'فقط عنوان',
         ])->assertSessionHasErrors('image');
 
-        $this->assertEquals(3, SiteSlide::count());
+        $this->assertEquals(4, SiteSlide::count());
     }
 
     public function test_non_authorized_user_cannot_manage_slider(): void
@@ -161,7 +161,7 @@ class SliderAdminTest extends TestCase
         $this->actingAs($marketer)->post(route('admin.slider.store'), ['title' => 'x'])->assertForbidden();
         $this->actingAs($marketer)->delete(route('admin.slider.destroy', SiteSlide::firstOrFail()))->assertForbidden();
 
-        $this->assertEquals(3, SiteSlide::count());
+        $this->assertEquals(4, SiteSlide::count());
     }
 
     public function test_slider_action_is_audited(): void

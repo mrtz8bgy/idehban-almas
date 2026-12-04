@@ -2,7 +2,7 @@
 @section('title', setting('site_name', 'ایده‌بان الماس'))
 
 @section('content')
-    {{-- ============ Hero سینمایی با اسلایدر تصاویر ============ --}}
+    {{-- ============ Hero سینمایی با اسلایدر تصاویر (مدیریتی از پنل) ============ --}}
     <section class="hero">
         <div class="hero-slider" aria-hidden="true">
             @forelse($slides as $slide)
@@ -19,23 +19,11 @@
             </div>
         @endif
         <div class="hero-in">
-            <svg class="diamond" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <defs>
-                    <linearGradient id="heroGold" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                        <stop offset="0" stop-color="#F5DB7D"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#9C7B1E"/>
-                    </linearGradient>
-                </defs>
-                <path d="M14 8h36l12 16-30 34L2 24 14 8z" fill="url(#heroGold)"/>
-                <path d="M14 8h36l12 16H2L14 8z" fill="#FBEBB4" opacity=".9"/>
-                <path d="M2 24h60M32 58 22 24l10-16 10 16L32 58zM22 24 14 8M42 24l8-16" stroke="#7A5F16" stroke-width="1" opacity=".5" fill="none"/>
-                <ellipse cx="32" cy="60" rx="22" ry="3" fill="#D4AF37" opacity=".28"/>
-            </svg>
             <h1>{{ setting('site_name', 'ایده‌بان الماس') }}</h1>
             <h2>{{ setting('site_tagline', 'همراه مطمئن شما در مسیر رشد و تحول دیجیتال') }}</h2>
-            <p>ما در ایده‌بان الماس با ارائه راهکارهای نوین فناوری، طراحی و توسعه نرم‌افزار، فروشگاه‌های اینترنتی و سامانه‌های اختصاصی، به کسب‌وکارها کمک می‌کنیم فعالیت‌های خود را هوشمندتر، سریع‌تر و حرفه‌ای‌تر مدیریت کنند.</p>
+            <p>ارائه‌دهنده راه‌حل‌های نوین وب، بازاریابی دیجیتال و راه‌اندازی کسب‌وکارهای آنلاین با کیفیت برتر و اهرم‌های کلیدی رشد</p>
             <div class="hero-cta">
                 <a href="{{ route('public.products.index') }}" class="pub-btn pub-btn-gold pub-btn-lg">مشاهده محصولات</a>
-                <a href="{{ route('public.consult') }}" class="pub-btn pub-btn-lg pub-btn-sec">درخواست مشاوره رایگان</a>
             </div>
         </div>
         <div class="hero-glowline"></div>
@@ -46,15 +34,9 @@
         <div class="pub-container">
             <div class="feat-cards">
                 <div class="feat-card">
-                    <div class="ic"><x-icon name="target"/></div>
-                    <b>بازاریابی و فروش هوشمند</b>
-                    <small>با استراتژی‌های نوین</small>
-                    <span class="go">‹</span>
-                </div>
-                <div class="feat-card">
-                    <div class="ic"><x-icon name="diamond"/></div>
-                    <b>محصولات متنوع</b>
-                    <small>متناسب با نیاز شما</small>
+                    <div class="ic"><x-icon name="clock"/></div>
+                    <b>سرعت و کیفیت</b>
+                    <small>تحول در کوتاه‌ترین زمان</small>
                     <span class="go">‹</span>
                 </div>
                 <div class="feat-card">
@@ -64,13 +46,19 @@
                     <span class="go">‹</span>
                 </div>
                 <div class="feat-card">
-                    <div class="ic"><x-icon name="clock"/></div>
-                    <b>سرعت و کیفیت</b>
-                    <small>تحول در کوتاه‌ترین زمان</small>
+                    <div class="ic"><x-icon name="diamond"/></div>
+                    <b>محصولات متنوع</b>
+                    <small>متناسب با نیاز شما</small>
                     <span class="go">‹</span>
                 </div>
                 <div class="feat-card">
-                    <div class="ic"><x-icon name="life"/></div>
+                    <div class="ic"><x-icon name="chart"/></div>
+                    <b>بازاریابی و فروش هوشمند</b>
+                    <small>با استراتژی‌های نوین</small>
+                    <span class="go">‹</span>
+                </div>
+                <div class="feat-card">
+                    <div class="ic"><x-icon name="phone"/></div>
                     <b>پشتیبانی حرفه‌ای</b>
                     <small>همیشه در کنار شما هستیم</small>
                     <span class="go">‹</span>
@@ -79,62 +67,67 @@
         </div>
     </div>
 
-    {{-- ============ محصولات + پنل آمار ============ --}}
+    {{-- ============ محصولات + پنل آمار (طبق قالب مصوب) ============ --}}
     <section class="section deep">
         <div class="pub-container">
             <div class="home-mid">
                 <div>
-                    <div style="margin-bottom:24px">
-                        <span class="tag" style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--gold-2);border:1px solid var(--bd-gold);border-radius:999px;padding:4px 16px;background:rgba(212,175,55,.07)">◆ راه‌حل‌های حرفه‌ای برای کسب‌وکار شما</span>
-                        <h2 style="font-size:22px;font-weight:800;margin-top:10px;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent">محصولات و راهکارهای ایده‌بان الماس</h2>
+                    <div class="home-head">
+                        <div>
+                            <h2><x-icon name="diamond"/> محصولات و راهکارهای {{ setting('site_name', 'ایده‌بان الماس') }}</h2>
+                            <p class="muted">راه‌حل‌های حرفه‌ای برای کسب‌وکار شما</p>
+                        </div>
+                        <a href="{{ route('public.products.index') }}" class="pub-btn pub-btn-sec">مشاهده همه محصولات ←</a>
                     </div>
-                    <div class="prod-grid">
+                    <div class="prod-grid home-prods">
                         @forelse($products->take(3) as $product)
-                            <div class="prod-card">
-                                <div class="prod-thumb">@if($product->image_path)<img src="{{ asset($product->image_path) }}" alt="{{ $product->name }}" loading="lazy">@else<x-icon name="diamond"/>@endif</div>
-                                <h3>{{ $product->name }}</h3>
-                                <p>{{ $product->summary }}</p>
-                                <div class="prod-price">
-                                    <div>
-                                        <b>{{ $product->min_price ? 'از '.money_fa($product->min_price, false) : 'استعلام قیمت' }}</b>
-                                        <span>@if($product->min_price)تومان @endif</span>
+                            <div class="hprod-card">
+                                <div class="hprod-top">
+                                    <div class="hprod-img">@if($product->image_path)<img src="{{ asset($product->image_path) }}" alt="{{ $product->name }}" loading="lazy">@else<x-icon name="diamond"/>@endif</div>
+                                    <div class="hprod-body">
+                                        <h3>{{ $product->name }}</h3>
+                                        <p>{{ $product->summary }}</p>
                                     </div>
-                                    <a href="{{ route('public.products.show', $product->slug) }}" class="pub-btn pub-btn-gold">مشاهده جزئیات</a>
                                 </div>
+                                <div class="hprod-price">
+                                    @if($product->min_price)
+                                        شروع از <b>{{ money_fa($product->min_price, false) }} تومان</b>
+                                    @else
+                                        <b>استعلام قیمت</b>
+                                    @endif
+                                </div>
+                                <a href="{{ route('public.products.show', $product->slug) }}" class="pub-btn pub-btn-gold hprod-btn">مشاهده جزئیات</a>
                             </div>
                         @empty
                             <div class="detail-card"><p>به‌زودی محصولات جدید منتشر می‌شود.</p></div>
                         @endforelse
                     </div>
-                    <div style="margin-top:18px">
-                        <a href="{{ route('public.products.index') }}" class="pub-btn pub-btn-sec">مشاهده همه محصولات ←</a>
-                    </div>
                 </div>
 
-                {{-- آمار واقعی سامانه از دیتابیس --}}
+                {{-- پنل اعتبار برند (طبق قالب مصوب) --}}
                 <aside class="stat-panel">
-                    <h3><x-icon name="diamond"/> آمار {{ setting('site_name', 'ایده‌بان الماس') }}</h3>
-                    <div class="sub">داده‌های واقعی سامانه — به‌روز</div>
-                    <div class="stat-grid">
-                        <div class="stat-box">
-                            <div class="n">{{ to_fa($stats['customers']) }}</div>
-                            <div class="l">مشتری ثبت‌شده</div>
+                    <div class="band-grid">
+                        <div class="band-stat">
+                            <div class="ic"><x-icon name="users"/></div>
+                            <div class="n">+{{ to_fa(100) }}</div>
+                            <div class="l">همکار و بازاریاب</div>
                         </div>
-                        <div class="stat-box">
-                            <div class="n">{{ to_fa($stats['orders']) }}</div>
-                            <div class="l">سفارش ثبت‌شده</div>
+                        <div class="band-stat">
+                            <div class="ic"><x-icon name="users"/></div>
+                            <div class="n">+{{ to_fa(5000) }}</div>
+                            <div class="l">مشتری راضی</div>
                         </div>
-                        <div class="stat-box">
-                            <div class="n">{{ to_fa($stats['products']) }}</div>
-                            <div class="l">محصول و خدمت فعال</div>
+                        <div class="band-stat">
+                            <div class="ic"><x-icon name="star"/></div>
+                            <div class="n">+{{ to_fa(98) }}٪</div>
+                            <div class="l">رضایت مشتریان</div>
                         </div>
-                        <div class="stat-box">
-                            <div class="n">{{ to_fa($stats['paidToman']) }}<small> تومان</small></div>
-                            <div class="l">فروش تأییدشده</div>
+                        <div class="band-stat">
+                            <div class="ic"><x-icon name="diamond"/></div>
+                            <div class="n">+{{ to_fa(15) }}</div>
+                            <div class="l">سال تجربه درخشان</div>
                         </div>
                     </div>
-                    <p class="note">آمار به‌صورت زنده از سامانه محاسبه می‌شود و شامل سفارش‌های تأییدشده مالی است.</p>
-                    <a href="{{ route('public.consult') }}" class="pub-btn pub-btn-gold w-full" style="justify-content:center;margin-top:14px">شروع همکاری</a>
                 </aside>
             </div>
         </div>

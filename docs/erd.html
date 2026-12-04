@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERD سامانه ایده‌بان الماس — مرحله صفر</title>
+<style>
+  :root{--gold:#D4AF37;--gold-d:#B8912E;--gold-l:#F7EFDA;--b900:#141416;--b800:#1E1E22;
+  --s100:#F7F6F3;--s0:#FFFFFF;--bd:#E8E5DE;--t900:#1D1D1F;--t600:#6E6E73;--ok:#1E8E4E;--info:#2563EB;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Vazirmatn,Tahoma,'Segoe UI',sans-serif;background:var(--s100);color:var(--t900);line-height:1.7}
+  header{background:linear-gradient(135deg,#141416,#232326);color:#fff;padding:28px 32px;border-bottom:3px solid var(--gold)}
+  header h1{font-size:22px;font-weight:800}
+  header p{color:#c9c7bf;font-size:13px;margin-top:6px}
+  .diamond{display:inline-block;width:14px;height:14px;background:var(--gold);transform:rotate(45deg);border-radius:3px;margin-left:8px;vertical-align:middle}
+  main{max-width:1200px;margin:0 auto;padding:24px 20px 60px}
+  .note{background:var(--gold-l);border:1px solid #E9DDBC;border-radius:10px;padding:12px 16px;font-size:13px;color:#7A5F16;margin-bottom:24px}
+  h2{font-size:17px;font-weight:800;margin:34px 0 14px;padding-right:12px;border-right:4px solid var(--gold)}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .legend span{font-size:11.5px;font-family:monospace;background:#fff;border:1px solid var(--bd);border-radius:6px;padding:3px 9px;color:var(--t600)}
+  .domap{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:8px}
+  .dom{background:var(--s0);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;position:relative}
+  .dom b{font-size:13.5px}
+  .dom small{display:block;color:var(--t600);font-size:11.5px;margin-top:4px;font-family:monospace;direction:ltr;text-align:right}
+  .dom::after{content:attr(data-n);position:absolute;top:10px;left:12px;background:var(--gold-l);color:#7A5F16;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+  .flows{background:var(--s0);border:1px solid var(--bd);border-radius:12px;padding:16px 20px;font-size:13px;color:var(--t600);margin-top:14px}
+  .flows code{background:var(--gold-l);color:#7A5F16;border-radius:5px;padding:1px 7px;font-size:12px}
+  details{background:var(--s0);border:1px solid var(--bd);border-radius:12px;margin-bottom:14px;overflow:hidden}
+  summary{cursor:pointer;padding:14px 18px;font-weight:800;font-size:14.5px;background:#FAF9F6;list-style:none;display:flex;align-items:center;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary .chip{background:var(--b900);color:var(--gold);font-size:11px;border-radius:6px;padding:2px 9px;font-family:monospace}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;padding:16px}
+  .ent{border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+  .ent-h{background:var(--b900);color:#fff;padding:8px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .ent-h code{color:var(--gold);font-size:12.5px;font-weight:700}
+  .ent-h span{color:#a9a79e;font-size:11.5px}
+  .ent-b{padding:10px 12px;font-size:11.5px;color:var(--t600);direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;line-height:1.9}
+  .ent-b .fk{color:var(--info);font-weight:700}
+  .ent-b .uk{color:var(--ok);font-weight:700}
+  .ent-b .pk{color:var(--gold-d);font-weight:700}
+  .ent-f{border-top:1px dashed var(--bd);padding:8px 12px;font-size:11.5px;color:var(--t900);font-family:Vazirmatn,Tahoma,sans-serif}
+  footer{color:var(--t600);font-size:12px;text-align:center;padding:20px;border-top:1px solid var(--bd)}
+  @media(max-width:640px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="diamond"></span>نمودار رابطه‌ی موجودیت‌ها (ERD) — سامانه جامع ایده‌بان الماس</h1>
+  <p>خروجی طراحی مرحله صفر · ۱۱ دامنه · ~۵۵ جدول · نسخه ۱.۰ — مرجع تفصیلی: docs/03-database-erd.md</p>
+</header>
+<main>
+  <div class="note">این صفحه یک نمایش گرافیکیِ «طراحی» است؛ اجرای Migrationها از فاز ۱ آغاز می‌شود. برای مشخصات کامل هر ستون به سند ۰۳ مراجعه کنید. راهنما: <b style="color:#B8912E">PK</b> کلید اصلی · <b style="color:#2563EB">FK</b> کلید خارجی · <b style="color:#1E8E4E">UNIQUE</b> یکتا.</div>
+
+  <h2>۱) نقشه دامنه‌ها</h2>
+  <div class="domap">
+    <div class="dom" data-n="A"><b>کاربران و سازمان</b><small>users · roles · permissions · departments …</small></div>
+    <div class="dom" data-n="B"><b>CRM</b><small>customers · leads · activities · reminders</small></div>
+    <div class="dom" data-n="C"><b>محصولات و تعرفه</b><small>products · plans · prices · discounts</small></div>
+    <div class="dom" data-n="D"><b>سفارش و فروش</b><small>orders · quotations · contracts · payments</small></div>
+    <div class="dom" data-n="E"><b>شبکه بازاریابی</b><small>marketer_profiles · referrals · attributions</small></div>
+    <div class="dom" data-n="F"><b>پورسانت</b><small>commission_rules · calculations</small></div>
+    <div class="dom" data-n="G"><b>کیف پول و تسویه</b><small>wallets · wallet_transactions · withdrawals · payouts</small></div>
+    <div class="dom" data-n="H"><b>مالی عمومی</b><small>financial_transactions · project_costs</small></div>
+    <div class="dom" data-n="I"><b>پشتیبانی</b><small>tickets · sla_rules · messages</small></div>
+    <div class="dom" data-n="J"><b>پروژه و نیازمندی</b><small>projects · tasks · requirements</small></div>
+    <div class="dom" data-n="K"><b>سایر</b><small>attachments · audit_logs · settings · feedback</small></div>
+  </div>
+  <div class="flows">
+    <b style="color:#1D1D1F">زنجیره‌های اصلی رابطه:</b><br>
+    ردیابی: <code>referral_codes → referral_visits → referral_attributions → orders</code><br>
+    پورسانت: <code>payments(confirmed) → commission_calculations → wallet_transactions → wallets → withdrawal_requests → payouts</code><br>
+    فروش: <code>customers → orders → order_items(snapshot) → contracts → payments · installments</code><br>
+    اجرا: <code>contracts → projects → tasks → attachments</code> · <code>requirements → projects</code><br>
+    سازمان: <code>users ↔ roles ↔ permissions</code> · <code>departments → users</code> · <code>marketer_profiles (self-tree) → marketer_network_paths</code>
+  </div>
+
+  <h2>۲) موجودیت‌ها به تفکیک دامنه</h2>
+  <div class="legend"><span>PK</span><span>FK</span><span>UNIQUE</span><span>snapshot</span><span>append-only</span><span>polymorphic</span></div>
+
+  <details open><summary><span class="chip">A</span> کاربران و سازمان</summary>
+  <div class="cards">
+    <div class="ent"><div class="ent-h"><code>users</code><span>کاربران</span></div><div class="ent-b"><span class="pk">id</span> fullname · mobile <span class="uk">UNIQUE</span> · email <span class="uk">UNIQUE?</span> · password · status · cooperation_type · department_id <span class="fk">FK</span> · manager_id <span class="fk">FK→users</span> · joined_at · softDeletes</div><div class="ent-f">هویت یکتا با موبایل؛ واحد سازمانی و مدیر مستقیم برای کارکنان</div></div>
+    <div class="ent"><div class="ent-h"><code>roles · permissions</code><span>نقش‌ها و مجوزها</span></div><div class="ent-b"><span class="pk">id</span> name <span class="uk">UNIQUE</span> · title · is_system | permission: module.entity.action</div><div class="ent-f">اتصال با role_user و permission_role — تغییرات در audit_logs</div></div>
+    <div class="ent"><div class="ent-h"><code>departments</code><span>واحدهای سازمانی</span></div><div class="ent-b"><span class="pk">id</span> parent_id <span class="fk">FK self</span> · title · code <span class="uk">UNIQUE</span> · manager_id <span class="fk">FK</span> · is_active</div><div class="ent-f">درخت واحدها؛ مدیریت/فروش/بازاریابی/پشتیبانی/فنی/…</div></div>
+    <div class="ent"><div class="ent-h"><code>employee_profiles</code><span>پروفایل کارکنان</span></div><div class="ent-b">user_id <span class="uk">UNIQUE FK</span> · personnel_code <span class="uk">UNIQUE?</span> · position_title · employment_type</div><div class="ent-f">مشاهده با مجوز محدود org.employee.view</div></div>
+    <div class="ent"><div class="ent-h"><code>job_descriptions · job_assignments</code><span>شرح وظایف</span></div><div class="ent-b">department_id <span class="fk">FK</span> · role_id? · kpi_measure | assignment: user_id <span class="fk">FK</span> · supervisor_id <span class="fk">FK</span> · status</div><div class="ent-f">بخش ۲۶ سند اصلی — شاخص ارزیابی و زمان‌بندی</div></div>
+  </div></details>
+
+  <details open><summary><span class="chip">B</span> CRM</summary>
+  <div class="cards">
+    <div class="ent"><div class="ent-h"><code>customers</code><span>پرونده مشتری</span></div><div class="ent-b"><span class="pk">id</span> code <span class="uk">UNIQUE</span> · type(individual|legal) · display_name · mobile <span class="uk">UNIQUE</span> · owner_user_id <span class="fk">FK</span> · referrer_user_id <span class="fk">FK</span> · user_id <span class="uk">UNIQUE?</span> <span class="fk">FK</span> · converted_lead_id</div><div class="ent-f">پرونده یکتا؛ ضدتکرار با موبایل نرمال‌شده؛ اتصال حساب پنل مشتری</div></div>
+    <div class="ent"><div class="ent-h"><code>customer_contacts · notes · activities</code><span>تماس‌ها و سوابق</span></div><div class="ent-b">customer_id <span class="fk">FK CASCADE</span> · type(call|meeting|sms|email|note) · occurred_at · next_follow_up_at</div><div class="ent-f">ایندکس پیگیری (user_id, next_follow_up_at) برای یادآورها</div></div>
+    <div class="ent"><div class="ent-h"><code>leads · lead_statuses · lead_sources</code><span>سرنخ و قیف فروش</span></div><div class="ent-b">code <span class="uk">UNIQUE</span> · mobile · source_id <span class="fk">FK</span> · status_id <span class="fk">FK</span> · owner_user_id <span class="fk">FK</span> · marketer_user_id? · converted_customer_id?</div><div class="ent-f">قیف ۱۲ مرحله‌ای قابل ویرایش؛ علت ازدست‌رفتن الزامی</div></div>
+    <div class="ent"><div class="ent-h"><code>lead_histories</code><span>تاریخچه سرنخ</span></div><div class="ent-b">lead_id <span class="fk">FK CASCADE</span> · from_status_id · to_status_id · user_id · occurred_at</div><div class="ent-f">هر گذار با ثبت‌کننده و یادداشت</div></div>
+    <div class="ent"><div class="ent-h"><code>reminders</code><span>یادآورها</span></div><div class="ent-b">user_id <span class="fk">FK</span> · remindable_type/id <span>polymorphic</span> · due_at · status(pending|done|canceled)</div><div class="ent-f">Scheduler → اعلان درون‌برنامه‌ای</div></div>
+  </div></details>
+
+  <details open><summary><span class="chip">C</span> محصولات، تعرفه، تخفیف، کمپین</summary>
+  <div class="cards">
+    <div class="ent"><div class="ent-h"><code>products</code><span>محصولات</span></div><div class="ent-b">code <span class="uk">UNIQUE</span> · slug <span class="uk">UNIQUE</span> · category_id? <span class="fk">FK</span> · is_published · execution_time_note · support_terms</div><div class="ent-f">seed: وردپرس ۴۰م · Laravel ۸۰م · رستوران ۴۰م تومان</div></div>
+    <div class="ent"><div class="ent-h"><code>product_plans · features</code><span>پلن‌ها و ویژگی‌ها</span></div><div class="ent-b">product_id <span class="fk">FK CASCADE</span> · title · slug · is_active</div><div class="ent-f">پلن basic/standard/premium با توضیح امکانات</div></div>
+    <div class="ent"><div class="ent-h"><code>product_prices</code><span>تعرفه نسخه‌دار</span></div><div class="ent-b">product_id <span class="fk">FK</span> · plan_id? <span class="fk">FK</span> · amount BIGINT(rial) · valid_from · valid_to? · is_active · approved_by <span class="fk">FK</span></div><div class="ent-f">هرگز حذف نمی‌شود؛ تغییر قیمت با مجوز و تأیید — مبنای Snapshot</div></div>
+    <div class="ent"><div class="ent-h"><code>discounts · campaigns</code><span>تخفیف و کمپین</span></div><div class="ent-b">type(percent|fixed) · value · product_id? · starts_at · ends_at? · max_uses | campaign: slug <span class="uk">UNIQUE</span> · is_active</div><div class="ent-f">کمپین می‌تواند قاعده پورسانت ویژه داشته باشد (دامنه F)</div></div>
+  </div></details>
+
+  <details open><summary><span class="chip">D</span> سفارش، پیش‌فاکتور، قرارداد، پرداخت</summary>
+  <div class="cards">
+    <div class="ent"><div class="ent-h"><code>orders</code><span>سفارش‌ها</span></div><div class="ent-b">code <span class="uk">UNIQUE</span> · customer_id <span class="fk">FK</span> · marketer_user_id? <span class="fk">FK</span> · attribution_id? <span class="fk">FK</span> · campaign_id? · status(11) · total/discount/final_amount <span>snapshot</span></div><div class="ent-f">گردش ۱۱ وضعیتی + order_status_histories</div></div>
+    <div class="ent"><div class="ent-h"><code>order_items</code><span>اقلام سفارش</span></div><div class="ent-b">order_id <span class="fk">FK CASCADE</span> · product_name <span>snapshot</span> · plan_title <span>snapshot</span> · unit_price <span>snapshot</span> · line_total</div><div class="ent-f">تغییر تعرفه هرگز سفارش قبلی را تغییر نمی‌دهد</div></div>
+    <div class="ent"><div class="ent-h"><code>quotations</code><span>پیش‌فاکتورها</span></div><div class="ent-b">code <span class="uk">UNIQUE</span> · order_id <span class="fk">FK</span> · version · valid_until · status(draft|sent|accepted|rejected|expired)</div><div class="ent-f">نسخه پذیرفته‌شده مبنای قرارداد</div></div>
+    <div class="ent"><div class="ent-h"><code>contracts · contract_items</code><span>قراردادها</span></div><div class="ent-b">code <span class="uk">UNIQUE</span> · order_id? · customer_id <span class="fk">FK</span> · total_amount · status(draft|awaiting_signature|active|completed|terminated)</div><div class="ent-f">اتصال به پروژه و اقساط</div></div>
+    <div class="ent"><div class="ent-h"><code>payments · payment_installments</code><span>پرداخت‌ها</span></div><div class="ent-b">code <span class="uk">UNIQUE</span> · order_id? · contract_id? · amount · status(pending|confirmed|rejected) · confirmed_by <span class="fk">FK</span></div><div class="ent-f">فقط confirmed مبنای پورسانت؛ Audit تأیید اجباری</div></div>
+  </div></details>
+
+  <details open><summary><span class="chip">E</span> شبکه بازاریابی و ردیابی</summary>
+  <div class="cards">
+    <div class="ent"><div class="ent-h"><code>marketer_profiles</code><span>پروفایل بازاریاب</span></div><div class="ent-b">user_id <span class="uk">UNIQUE FK</span> · marketer_code <span class="uk">UNIQUE</span> · parent_user_id <span class="fk">FK→users</span> · status(pending|active|suspended|deactivated) · bank_sheba · bank_card_number</div><div class="ent-f">درخت شبکه با self-FK + اطلاعات بانکی</div></div>
+    <div class="ent"><div class="ent-h"><code>marketer_network_paths</code><span>جدول بستار شبکه</span></div><div class="ent-b">ancestor_user_id · descendant_user_id · depth · <span class="uk">UNIQUE(ancestor,descendant,depth)</span></div><div class="ent-f">پرس‌وجوی سریع سطوح چندگانه پورسانت</div></div>
+    <div class="ent"><div class="ent-h"><code>referral_codes</code><span>کد و لینک معرف</span></div><div class="ent-b">code <span class="uk">UNIQUE</span> · marketer_user_id <span class="fk">FK</span> · campaign_id? · product_id? · is_active · clicks/leads/orders_count</div><div class="ent-f">/ref/{code} و /ref/{code}/product/{slug} + QR</div></div>
+    <div class="ent"><div class="ent-h"><code>referral_visits</code><span>بازدیدها</span></div><div class="ent-b">referral_code_id <span class="fk">FK</span> · visitor_token · ip_hash · landed_at · converted_at?</div><div class="ent-f">حریم خصوصی: IP هش‌شده، بدون داده شخصی پیش از رضایت</div></div>
+    <div class="ent"><div class="ent-h"><code>referral_attributions</code><span>انتساب‌ها</span></div><div class="ent-b">visit_id? · marketer_user_id <span class="fk">FK</span> · lead_id? · customer_id? · order_id? · expires_at(+30d) · status(active|expired|overridden|revoked)</div><div class="ent-f">قید: حداکثر یک attribution فعال per customer؛ override فقط با دلیل + Audit</div></div>
+    <div class="ent"><div class="ent-h"><code>marketer_supervisor_histories</code><span>تاریخچه سرپرست</span></div><div class="ent-b">marketer_user_id · old_parent? · new_parent? · changed_by · reason</div><div class="ent-f">بازسازی closure table در تراکنش</div></div>
+  </div></details>
+
+  <details open><summary><span class="chip">F</span> پورسانت</summary>
+  <div class="cards">
+    <div class="ent"><div class="ent-h"><code>commission_rules</code><span>قواعد نسخه‌دار</span></div><div class="ent-b">version · model(direct|multi_level|campaign) · scope(global|product|campaign) · levels_count? · apply_mode · hold_days · cap_amount? · status(draft|active|archived) · config json</div><div class="ent-f">تغییر = رکورد جدید؛ قانون قدیم archived؛ محاسبات به نسخه خود ارجاع دارند</div></div>
+    <div class="ent"><div class="ent-h"><code>commission_levels · commission_tiers</code><span>سطوح و پله‌ها</span></div><div class="ent-b">rule_id <span class="fk">FK</span> · level(0..N) · percent | tier: min_sales · max_sales? · percent · <span class="uk">UNIQUE(rule_id,min_sales)</span></div><div class="ent-f">seed نمونه: 1-4→۱۰٪ · 5-10→۱۵٪ · 11+→۲۵٪</div></div>
+    <div class="ent"><div class="ent-h"><code>commission_calculations</code><span>محاسبات پورسانت</span></div><div class="ent-b">uuid <span class="uk">UNIQUE</span> · order_id <span class="fk">FK</span> · payment_id <span class="fk">FK</span> · seller_user_id · beneficiary_user_id · level · rule_id <span class="fk">FK</span> · rule_snapshot <span>snapshot</span> · base_amount · percent · amount · status(pending|approved|payable|paid|reversed|canceled)</div><div class="ent-f"><span class="uk">UNIQUE(payment,beneficiary,level,rule)</span> = ضدتکرار؛ append-only؛ برگشت با رکورد معکوس</div></div>
+    <div class="ent"><div class="ent-h"><code>commission_batches</code><span>لاگ اجرای موتور</span></div><div class="ent-b">run_type(payment|recalc|admin) · run_by? · started_at · finished_at? · summary json</div><div class="ent-f">شفافیت و بازبینی هر اجرا</div></div>
+  </div></details>
+
+  <details open><summary><span class="chip">G</span> کیف پول و تسویه</summary>
+  <div class="cards">
+    <div class="ent"><div class="ent-h"><code>wallets</code><span>کیف پول‌ها</span></div><div class="ent-b">user_id <span class="uk">UNIQUE FK</span> · pending_amount · approved_amount · blocked_amount · total_earned · total_withdrawn</div><div class="ent-f">کش تجمیعی؛ فقط با قفل در تراکنش؛ قابل برداشت = approved − blocked</div></div>
+    <div class="ent"><div class="ent-h"><code>wallet_transactions</code><span>دفتر کل تراکنش</span></div><div class="ent-b">uuid <span class="uk">UNIQUE</span> · wallet_id <span class="fk">FK</span> · type(10 نوع) · direction(credit|debit) · amount · ref_type/id <span>polymorphic</span> · status(completed|reversed)</div><div class="ent-f">append-only — بدون UPDATE/DELETE؛ موجودی = Σ تراکنش‌ها (تست یکپارچگی)</div></div>
+    <div class="ent"><div class="ent-h"><code>withdrawal_requests</code><span>درخواست برداشت</span></div><div class="ent-b">code <span class="uk">UNIQUE</span> · wallet_id <span class="fk">FK</span> · amount · sheba · account_name · status(submitted…|approved|rejected|awaiting_payout|paid) · reject_reason?</div><div class="ent-f">تأیید → مسدودسازی مبلغ؛ رد → آزادسازی</div></div>
+    <div class="ent"><div class="ent-h"><code>payouts · financial_adjustments</code><span>پرداخت و اصلاحیه</span></div><div class="ent-b">withdrawal_request_id <span class="uk">UNIQUE FK</span> · tracking_number? · receipt_path? | adjustment: reason · approved_by <span class="fk">FK</span> · wallet_transaction_id <span class="fk">FK</span></div><div class="ent-f"><span class="uk">UNIQUE</span> جلوی پرداخت تکراری؛ اصلاحیه بدون دلیل/تأیید مسدود</div></div>
+  </div></details>
+
+  <details open><summary><span class="chip">H · I</span> مالی عمومی، پشتیبانی</summary>
+  <div class="cards">
+    <div class="ent"><div class="ent-h"><code>financial_transactions · project_costs</code><span>دفتر کل و هزینه‌ها</span></div><div class="ent-b">type(income|expense) · category_id <span class="fk">FK</span> · ref_type/id <span>polymorphic</span> | cost: project_id? · cost_type(direct|overhead) · billable_to_customer</div><div class="ent-f">سود قرارداد = وصولی − هزینه مستقیم − پورسانت</div></div>
+    <div class="ent"><div class="ent-h"><code>tickets · ticket_messages</code><span>تیکت‌ها</span></div><div class="ent-b">code <span class="uk">UNIQUE</span> · customer_id? · category_id <span class="fk">FK</span> · priority · status(8) · sla_*_due · assignee_id? · satisfaction_rating?</div><div class="ent-f">هشدار ۷۵٪ مهلت و تأخیر با Scheduler</div></div>
+    <div class="ent"><div class="ent-h"><code>sla_rules · ticket_categories</code><span>SLA و دسته‌ها</span></div><div class="ent-b">category_id? · priority? · first_response_minutes · resolve_minutes · is_active</div><div class="ent-f">قاعده‌مند بودن زمان پاسخ/حل per دسته</div></div>
+    <div class="ent"><div class="ent-h"><code>ticket_assignments · status_histories</code><span>ارجاع و تاریخچه</span></div><div class="ent-b">ticket_id <span class="fk">FK</span> · user_id <span class="fk">FK</span> · assigned_by · note?</div><div class="ent-f">تاریخچه کامل تخصیص و وضعیت</div></div>
+  </div></details>
+
+  <details open><summary><span class="chip">J · K</span> پروژه، نیازمندی، سایر</summary>
+  <div class="cards">
+    <div class="ent"><div class="ent-h"><code>projects · project_members · tasks</code><span>پروژه و وظایف</span></div><div class="ent-b">code <span class="uk">UNIQUE</span> · contract_id? <span class="fk">FK</span> · customer_id? · manager_id <span class="fk">FK</span> · progress_percent | task: assignee_id? · status(todo|in_progress|review|blocked|done)</div><div class="ent-f">پیشرفت وزنی وظایف؛ مانع اجرا الزامی در blocked</div></div>
+    <div class="ent"><div class="ent-h"><code>requirements · requirement_histories</code><span>نیازمندی‌ها</span></div><div class="ent-b">code <span class="uk">UNIQUE</span> · customer_id? · project_id? · estimate_hours? · estimate_amount? · status(9)</div><div class="ent-f">گردش: ثبت→بررسی→تحلیل→تخمین→تأیید مشتری→تخصیص→اجرا→تست→تحویل</div></div>
+    <div class="ent"><div class="ent-h"><code>attachments</code><span>پیوست‌ها (یکتا)</span></div><div class="ent-b">attachable_type/id <span>polymorphic</span> · disk · path · mime · size · is_private · uploaded_by</div><div class="ent-f">جایگزین همه جدول‌های پیوست پراکنده؛ ذخیره خصوصی + URL امضاشده</div></div>
+    <div class="ent"><div class="ent-h"><code>audit_logs · system_settings</code><span>ممیزی و تنظیمات</span></div><div class="ent-b">user_id? · action · module · auditable_type/id · old/new_values json · ip | settings: key <span class="uk">UNIQUE</span> · value · group</div><div class="ent-f">۱۳ نوع تغییر حساس اجباراً ممیزی می‌شوند</div></div>
+    <div class="ent"><div class="ent-h"><code>customer_feedback · notifications</code><span>رضایت و اعلان</span></div><div class="ent-b">rating · order_id? · project_id? | notifications: استاندارد Laravel</div><div class="ent-f">نظرسنجی پس از حل تیکت/تحویل پروژه</div></div>
+  </div></details>
+</main>
+<footer>ایده‌بان الماس — سند طراحی مرحله صفر · این صفحه استاتیک است و داده واقعی ندارد · مرجع کامل: docs/03-database-erd.md</footer>
+</body>
+</html>

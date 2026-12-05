@@ -16,9 +16,9 @@
             <div class="detail-card">
                 <h2>اطلاعات تماس</h2>
                 <ul class="feat-list">
-                    <li>📍 نشانی: تهران — (نشانی دفتر طبق تنظیمات شرکت به‌روزرسانی می‌شود)</li>
-                    <li dir="ltr" style="text-align:left">☎ ۰۲۱-۰۰۰۰۰۰۰۰</li>
-                    <li>✉ info@idehban-almas.example</li>
+                    <li>📍 نشانی: — (ورامین : میدان رازی )</li>
+                    <li dir="ltr" style="text-align:left">☎ 021-36735581</li>
+                    <li>✉ Edeban.almas@gmail.com</li>
                     <li>🕘 شنبه تا چهارشنبه، ۹ تا ۱۸</li>
                 </ul>
                 <h2 style="font-size:16px;margin-top:20px">پاسخ سریع‌تر می‌خواهید؟</h2>

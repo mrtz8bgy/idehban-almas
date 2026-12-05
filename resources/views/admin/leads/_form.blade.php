@@ -1,6 +1,9 @@
 @php $lead = $lead ?? null; @endphp
 <form method="POST" action="{{ $action }}" class="form-grid">
     @csrf
+    @if($lead)
+        @method('PUT')
+    @endif
     <div class="card">
         <div class="card-h"><b>مشخصات سرنخ</b></div>
         <div class="card-b grid-form">

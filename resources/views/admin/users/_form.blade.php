@@ -1,6 +1,9 @@
 @php $user = $user ?? null; @endphp
 <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="form-grid">
     @csrf
+    @if($user)
+        @method('PUT')
+    @endif
 
     <div class="card">
         <div class="card-h"><b>اطلاعات اصلی</b></div>

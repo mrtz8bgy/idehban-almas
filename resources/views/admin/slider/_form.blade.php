@@ -1,5 +1,8 @@
 <form method="POST" action="{{ $action }}" class="form-grid" enctype="multipart/form-data">
     @csrf
+    @if(isset($slide))
+        @method('PUT')
+    @endif
     <div class="card">
         <div class="card-h"><b>اسلاید اسلایدر صفحه اصلی</b></div>
         <div class="card-b grid-form">

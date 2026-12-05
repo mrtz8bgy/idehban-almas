@@ -1,6 +1,9 @@
 @php $customer = $customer ?? null; @endphp
 <form method="POST" action="{{ $action }}" class="form-grid">
     @csrf
+    @if($customer)
+        @method('PUT')
+    @endif
     <div class="card">
         <div class="card-h"><b>مشخصات مشتری</b></div>
         <div class="card-b grid-form">

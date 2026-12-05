@@ -8,7 +8,7 @@
 
     <div class="grid2">
         <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="form-grid">
-            @csrf
+            @csrf @method('PUT')
             <div class="card">
                 <div class="card-h"><b>اطلاعات شخصی</b></div>
                 <div class="card-b grid-form">
@@ -35,7 +35,7 @@
                 <div class="card-h"><b>تغییر رمز عبور</b></div>
                 <div class="card-b">
                     <form method="POST" action="{{ route('profile.password') }}">
-                        @csrf
+                        @csrf @method('PUT')
                         <div class="fg">
                             <label for="current_password">رمز فعلی <span class="req">*</span></label>
                             <input type="password" id="current_password" name="current_password" required dir="ltr">

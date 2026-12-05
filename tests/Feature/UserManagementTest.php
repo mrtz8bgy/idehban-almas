@@ -59,6 +59,15 @@ class UserManagementTest extends TestCase
         ])->assertSessionHasErrors('mobile');
     }
 
+    public function test_user_edit_form_submits_put_method(): void
+    {
+        $user = User::where('mobile', '09120000010')->firstOrFail();
+
+        $this->get(route('admin.users.edit', $user))
+            ->assertOk()
+            ->assertSee('name="_method" value="PUT"', false);
+    }
+
     public function test_role_change_is_audited_with_old_and_new_values(): void
     {
         $user = User::where('mobile', '09120000010')->firstOrFail(); // مشتری نمونه

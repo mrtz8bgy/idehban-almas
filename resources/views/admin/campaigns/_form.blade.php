@@ -1,5 +1,8 @@
 <form method="POST" action="{{ $action }}" class="form-grid" style="max-width:640px">
     @csrf
+    @if($campaign)
+        @method('PUT')
+    @endif
     <div class="fg">
         <label for="title">نام کمپین <span class="req">*</span></label>
         <input type="text" id="title" name="title" value="{{ old('title', $campaign->title ?? '') }}" required>

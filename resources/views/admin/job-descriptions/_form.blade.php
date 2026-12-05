@@ -1,5 +1,8 @@
 <form method="POST" action="{{ $action }}" class="form-grid">
     @csrf
+    @if(isset($jd))
+        @method('PUT')
+    @endif
     <div class="card">
         <div class="card-h"><b>شرح وظیفه</b></div>
         <div class="card-b grid-form">

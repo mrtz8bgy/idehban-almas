@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             SettingsSeeder::class,
             LeadFunnelSeeder::class,
             CatalogDemoSeeder::class,
+            ServicesCatalogSeeder::class,
             AdminUserSeeder::class,
             DemoUsersSeeder::class,
             MlmDemoSeeder::class,

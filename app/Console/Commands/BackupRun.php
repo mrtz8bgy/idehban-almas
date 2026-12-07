@@ -72,15 +72,17 @@ class BackupRun extends Command
         mkdir($filesDir, 0755, true);
         $fileCount = 0;
         $srcRoot = storage_path('app');
+        $backupRoot = rtrim(str_replace('\\', '/', storage_path('app/backups')), '/').'/';
         foreach (new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator($srcRoot, \FilesystemIterator::SKIP_DOTS),
             \RecursiveIteratorIterator::LEAVES_ONLY,
         ) as $file) {
             $path = $file->getPathname();
-            if (str_contains($path, $srcRoot.'/backups')) {
+            $normalizedPath = str_replace('\\', '/', $path);
+            if (str_starts_with($normalizedPath, $backupRoot)) {
                 continue;
             }
-            $rel = ltrim(substr($path, strlen($srcRoot)), '/');
+            $rel = ltrim(str_replace('\\', '/', substr($path, strlen($srcRoot))), '/');
             $target = $filesDir.'/'.$rel;
             if (! is_dir(dirname($target))) {
                 mkdir(dirname($target), 0755, true);

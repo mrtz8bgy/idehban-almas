@@ -46,6 +46,7 @@ class BackupRestoreTest extends TestCase
         $manifest = json_decode(file_get_contents($backup.'/manifest.json'), true);
         $this->assertEquals('sqlite', $manifest['database']['driver']);
         $this->assertGreaterThan(0, $manifest['database']['size_bytes']);
+        $this->assertDirectoryDoesNotExist($backup.'/storage-files/backups');
 
         // snapshot قابل بازکردن است و جدول‌ها دارد (یکپارچگی VACUUM INTO)
         $pdo = new \PDO('sqlite:'.$backup.'/database/database.sqlite');

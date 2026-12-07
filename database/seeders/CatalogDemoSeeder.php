@@ -168,5 +168,14 @@ class CatalogDemoSeeder extends Seeder
                 'is_active'   => true,
             ]);
         }
+        // تصاویر کلاژ محصولات در سایت عمومی (قالب مصوب)
+        $images = [
+            'wordpress-shop'      => '/images/site/collage-ecommerce.jpg',
+            'custom-laravel-shop' => '/images/site/collage-laravel.jpg',
+            'restaurant-ordering' => '/images/site/collage-restaurant.jpg',
+        ];
+        foreach ($images as $slug => $path) {
+            Product::where('slug', $slug)->update(['image_path' => $path]);
+        }
     }
 }

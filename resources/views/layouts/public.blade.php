@@ -161,6 +161,9 @@
     @endauth
 </nav>
 
+    @if(config('idehban-ai.enabled') && config('idehban-ai.chatbot_enabled') && app(\App\AI\Chatbot\ChatbotService::class)->isAvailable())
+        @include('ai.chatbot.widget')
+    @endif
     @stack('scripts')
 <script>
     document.getElementById('pub-nav-toggle')?.addEventListener('click', () => {

@@ -170,6 +170,23 @@ return [
                 'dashboard' => ['title' => 'داشبورد مدیریتی', 'actions' => ['view']],
             ],
         ],
+        'ai' => [
+            'title'    => 'هوش مصنوعی',
+            'phase'    => 8,
+            'entities' => [
+                'dashboard'    => ['title' => 'داشبورد هوش مصنوعی', 'actions' => ['view']],
+                'provider'     => ['title' => 'Provider و مدل‌ها', 'actions' => ['view', 'manage']],
+                'connection'   => ['title' => 'اتصال‌ها (ChatGPT/MCP)', 'actions' => ['view', 'manage']],
+                'tool'         => ['title' => 'ابزارهای MCP', 'actions' => ['view', 'manage']],
+                'approval'     => ['title' => 'تأیید عملیات حساس AI', 'actions' => ['view', 'approve']],
+                'conversation' => ['title' => 'مکالمات AI', 'actions' => ['view', 'delete']],
+                'usage'        => ['title' => 'مصرف و هزینه AI', 'actions' => ['view', 'manage']],
+                'knowledge'    => ['title' => 'پایگاه دانش', 'actions' => ['view', 'manage']],
+                'chatbot'      => ['title' => 'چت‌بات مشتریان', 'actions' => ['manage']],
+                'mcp'          => ['title' => 'اتصال ChatGPT به حساب کاربری', 'actions' => ['access']],
+                'assistant'    => ['title' => 'دستیار مدیریتی', 'actions' => ['access']],
+            ],
+        ],
         'customer-portal' => [
             'title'    => 'پنل مشتری',
             'phase'    => 5,

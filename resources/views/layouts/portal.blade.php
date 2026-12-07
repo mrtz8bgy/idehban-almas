@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'پنل مشتری') — ایده‌بان الماس</title>
-    <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/assets/css/app.css">
+    <link rel="icon" href="{{ asset('assets/images/favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
     @yield('head')
 </head>
 <body>
@@ -29,7 +29,7 @@
             <a href="{{ route('portal.profile') }}" class="{{ request()->routeIs('portal.profile') ? 'on' : '' }}"><x-icon name="user"/> پروفایل من</a>
         </nav>
         <div class="side-foot">
-            <a href="/" target="_blank"><x-icon name="arrow-left"/> مشاهده سایت</a>
+            <a href="{{ route('public.home') }}" target="_blank"><x-icon name="arrow-left"/> مشاهده سایت</a>
             <form method="POST" action="{{ route('logout') }}">@csrf
                 <button type="submit" class="linklike"><x-icon name="logout"/> خروج</button>
             </form>

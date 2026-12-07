@@ -13,8 +13,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // پشتیبانی از پروکسی محیط پیش‌نمایش
-        $middleware->trustProxies(at: '*');
+        // پشتیبانی از پروکسی محیط پیش‌نمایش — پیش‌فرض بدون تغییر ('*')؛
+        // در محیط عملیاتی پشت Reverse Proxy، TRUSTED_PROXIES را به IP پروکسی محدود کنید (docs/20)
+        $trustedProxies = env('TRUSTED_PROXIES', '*');
+        $middleware->trustProxies(at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', (string) $trustedProxies)));
+        // محدودسازی Host مجاز (اختیاری) — مثلاً TRUSTED_HOSTS=usecode.ir
+        if ($trustedHosts = env('TRUSTED_HOSTS')) {
+            $middleware->trustHosts(at: array_map('trim', explode(',', (string) $trustedHosts)), subdomains: false);
+        }
 
         $middleware->alias([
             'active'     => EnsureActiveUser::class,

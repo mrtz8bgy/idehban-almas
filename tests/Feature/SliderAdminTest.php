@@ -21,11 +21,23 @@ class SliderAdminTest extends TestCase
 
     protected User $admin;
 
+    /** فایل‌های موجود پیش از تست — فایل‌های ساخته‌شده توسط تست در tearDown پاک می‌شوند */
+    protected array $slideFilesBefore = [];
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
         $this->admin = User::where('mobile', '09120000000')->firstOrFail();
+        $this->slideFilesBefore = glob(public_path('images/slides/slide-*')) ?: [];
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (array_diff(glob(public_path('images/slides/slide-*')) ?: [], $this->slideFilesBefore) as $file) {
+            @unlink($file);
+        }
+        parent::tearDown();
     }
 
     public function test_home_renders_seeded_slides_in_order(): void

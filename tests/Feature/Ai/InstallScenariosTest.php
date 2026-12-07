@@ -21,6 +21,7 @@ class InstallScenariosTest extends TestCase
             'domain root'              => ['idehban.example', '', true],
             'subdomain'                => ['crm.idehban.example', '', true],
             'new domain plain http'    => ['new-domain.test', '', false],
+            'XAMPP localhost/…/public' => ['localhost', '/idehban-almas/public', false],
         ];
     }
 
@@ -59,6 +60,21 @@ class InstallScenariosTest extends TestCase
             json_encode(['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list']));
         $res->assertUnauthorized();
         $this->assertStringContainsString('resource_metadata="'.$root.'/.well-known/oauth-protected-resource"', $res->headers->get('WWW-Authenticate'));
+    }
+
+    /** @dataProvider scenarios */
+    public function test_chatbot_widget_endpoints_follow_installation(string $host, string $base, bool $https): void
+    {
+        // رگرسیون: route(..., false) پیشوند زیرپوشه را حذف می‌کرد و ویجت در XAMPP/زیرپوشه به 404 می‌خورد
+        app(\App\AI\Services\AiSettings::class)->set(['chatbot.enabled' => true]);
+        $root = ($https ? 'https://' : 'http://').$host.$base;
+        $srv = $this->server($host, $base, $https);
+
+        $html = $this->call('GET', $root.'/?ref=install-test', [], [], [], $srv)->assertOk()->getContent();
+        foreach (['session', 'message', 'lead', 'reset'] as $ep) {
+            $this->assertStringContainsString(json_encode($base.'/ai/chatbot/'.$ep), $html, "widget {$ep} URL must include install path");
+        }
+        $this->call('GET', $root.'/ai/chatbot/session', [], [], [], $srv)->assertOk()->assertJson(['enabled' => true]);
     }
 
     public function test_reverse_proxy_forwarded_headers(): void

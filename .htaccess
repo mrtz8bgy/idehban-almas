@@ -1,0 +1,34 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ایده‌بان الماس — محافظ ریشه پروژه
+#
+# این فایل فقط وقتی خوانده می‌شود که «ریشه پروژه» داخل وب‌روت باشد (مثل XAMPP: htdocs/idehban-almas).
+# در VirtualHost یا هاستی که DocumentRoot آن پوشه public/ است، اصلاً اجرا نمی‌شود.
+#
+#  ۱) فایل‌ها و پوشه‌های نقطه‌دار (.env، .git، …) → 404
+#  ۲) هر آدرس بیرون از public/ (مثل /storage/logs، /vendor، /composer.json) → هدایت به همان مسیر زیر public/
+#     مسیر نصب ثابت نیست و از خود درخواست محاسبه می‌شود (/idehban-almas، /almas، …).
+#  آدرس‌های زیر public/ دست‌نخورده می‌مانند؛ قوانین public/.htaccess به ارث نمی‌برند و رفتار فعلی حفظ می‌شود.
+# ─────────────────────────────────────────────────────────────────────────────
+
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ۱) dotfiles / dot-directories
+    RewriteRule (^|/)\. - [R=404,L]
+
+    # ۲) مسیر پایه نصب را از خود درخواست به دست می‌آورد (بدون RewriteBase ثابت)
+    RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+    RewriteRule ^(.*)$ - [E=IDEHBAN_BASE:%1]
+
+    RewriteCond $1 !^public(/|$)
+    RewriteRule ^(.*)$ %{ENV:IDEHBAN_BASE}public/$1 [R=302,L]
+</IfModule>
+
+# اگر mod_rewrite فعال نباشد (Laravel بدون آن کار نمی‌کند): حداقل فایل‌های حساس سرو نشوند
+<IfModule !mod_rewrite.c>
+    <FilesMatch "(^\.|\.(env|log|sqlite|sql|lock|md|xml|yml|yaml|ini|sh|bat|ps1)$|^(artisan|composer\.json)$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>

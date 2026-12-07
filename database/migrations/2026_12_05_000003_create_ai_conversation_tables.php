@@ -11,8 +11,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // اجرای مجدد امن: اگر اجرای قبلی (مثلاً روی MySQL) نیمه‌کاره مانده باشد، جدول‌های موجود دوباره ساخته نمی‌شوند
+
         // دستیار مدیریتی (داخل پنل)
-        Schema::create('ai_conversations', function (Blueprint $table) {
+        Schema::hasTable('ai_conversations') || Schema::create('ai_conversations', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->string('title', 200)->nullable();
@@ -23,7 +25,7 @@ return new class extends Migration
             $table->softDeletes();
         });
 
-        Schema::create('ai_messages', function (Blueprint $table) {
+        Schema::hasTable('ai_messages') || Schema::create('ai_messages', function (Blueprint $table) {
             $table->id();
             $table->foreignId('conversation_id')->constrained('ai_conversations')->cascadeOnDelete();
             $table->string('role', 20);                              // user|assistant|tool
@@ -37,7 +39,7 @@ return new class extends Migration
         });
 
         // چت‌بات مشتریان (سایت عمومی)
-        Schema::create('ai_chatbot_sessions', function (Blueprint $table) {
+        Schema::hasTable('ai_chatbot_sessions') || Schema::create('ai_chatbot_sessions', function (Blueprint $table) {
             $table->id();
             $table->uuid('public_id')->unique();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
@@ -54,7 +56,7 @@ return new class extends Migration
             $table->softDeletes();
         });
 
-        Schema::create('ai_chatbot_messages', function (Blueprint $table) {
+        Schema::hasTable('ai_chatbot_messages') || Schema::create('ai_chatbot_messages', function (Blueprint $table) {
             $table->id();
             $table->foreignId('session_id')->constrained('ai_chatbot_sessions')->cascadeOnDelete();
             $table->string('role', 20);                              // user|assistant|system
@@ -66,7 +68,7 @@ return new class extends Migration
         });
 
         // فیلدهای تکمیلی سرنخ‌های چت‌بات — جدول leads دست‌نخورده می‌ماند
-        Schema::create('ai_chatbot_leads', function (Blueprint $table) {
+        Schema::hasTable('ai_chatbot_leads') || Schema::create('ai_chatbot_leads', function (Blueprint $table) {
             $table->id();
             $table->foreignId('session_id')->nullable()->constrained('ai_chatbot_sessions')->nullOnDelete();
             $table->foreignId('lead_id')->constrained('leads')->cascadeOnDelete();
@@ -76,7 +78,7 @@ return new class extends Migration
             $table->foreignId('interested_product_id')->nullable()->constrained('products')->nullOnDelete();
             $table->string('preferred_contact_time', 100)->nullable();
             $table->string('priority', 20)->default('medium');
-            $table->timestamp('consent_at');
+            $table->dateTime('consent_at'); // dateTime: در MariaDB 10.4 ستون timestamp اجباری، ON UPDATE CURRENT_TIMESTAMP ضمنی می‌گیرد
             $table->string('consent_text', 1000);
             $table->text('summary')->nullable();
             $table->timestamps();

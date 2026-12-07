@@ -21,13 +21,13 @@ class KnowledgeController extends Controller
     public function index(Request $request): View
     {
         return view('admin.ai.knowledge.index', [
-            'documents'  => AiKnowledgeDocument::with('category:id,name')
+            'documents' => AiKnowledgeDocument::with('category:id,name')
                 ->when($request->query('category'), fn ($q, $c) => $q->where('category_id', $c))
                 ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
                 ->when($request->query('q'), fn ($q, $s) => $q->where('title', 'like', '%'.$s.'%'))
                 ->latest('id')->paginate(20)->withQueryString(),
             'categories' => AiKnowledgeCategory::withCount('documents')->orderBy('sort')->get(),
-            'embedding'  => $this->knowledge->embeddingModel(),
+            'embedding' => $this->knowledge->embeddingModel(),
             'searchResults' => session('kb_search'),
         ]);
     }
@@ -101,7 +101,7 @@ class KnowledgeController extends Controller
     public function storeCategory(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'name'       => ['required', 'string', 'max:150'],
+            'name' => ['required', 'string', 'max:150'],
             'visibility' => ['required', Rule::in(['public', 'internal'])],
         ]);
         $slug = Str::slug($data['name']) ?: 'cat';
@@ -135,15 +135,22 @@ class KnowledgeController extends Controller
         $maxKb = (int) config('idehban-ai.knowledge.max_upload_kb', 10240);
 
         $data = $request->validate([
-            'title'       => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
             'category_id' => ['nullable', 'integer', 'exists:ai_knowledge_categories,id'],
-            'type'        => [$creating ? 'required' : 'nullable', Rule::in(array_keys(AiKnowledgeDocument::TYPES))],
-            'visibility'  => ['required', Rule::in(['public', 'internal'])],
-            'is_active'   => ['required', 'boolean'],
-            'question'    => [$type === 'faq' ? 'required' : 'nullable', 'string', 'max:1000'],
-            'content'     => [in_array($type, ['text', 'faq'], true) ? 'required' : 'nullable', 'string', 'max:200000'],
-            'file'        => [$creating && in_array($type, ['pdf', 'docx', 'txt'], true) ? 'required' : 'nullable', 'file', 'max:'.$maxKb, 'mimes:pdf,docx,txt'],
-        ], ['file.mimes' => 'فقط فایل‌های PDF، DOCX و TXT پذیرفته می‌شوند.']);
+            'type' => [$creating ? 'required' : 'nullable', Rule::in(array_keys(AiKnowledgeDocument::TYPES))],
+            'visibility' => ['required', Rule::in(['public', 'internal'])],
+            'is_active' => ['required', 'boolean'],
+            'question' => [$type === 'faq' ? 'required' : 'nullable', 'string', 'max:1000'],
+            'content' => [in_array($type, ['text', 'faq'], true) ? 'required' : 'nullable', 'string', 'max:200000'],
+            // نوع فایل با «محتوای واقعی» سنجیده می‌شود نه MIME حدسی libmagic (که برای DOCX به ترتیب ورودی‌های ZIP حساس است
+            // و DOCXهای معتبرِ برخی نرم‌افزارها را application/octet-stream تشخیص می‌دهد)
+            'file' => [$creating && in_array($type, ['pdf', 'docx', 'txt'], true) ? 'required' : 'nullable', 'file', 'max:'.$maxKb, 'extensions:pdf,docx,txt',
+                function (string $attr, $file, \Closure $fail) {
+                    if (! self::contentMatchesExtension($file->getRealPath(), strtolower($file->getClientOriginalExtension()))) {
+                        $fail('فقط فایل‌های PDF، DOCX و TXT معتبر پذیرفته می‌شوند.');
+                    }
+                }],
+        ], ['file.extensions' => 'فقط فایل‌های PDF، DOCX و TXT پذیرفته می‌شوند.']);
 
         if ($creating && $request->file('file')) {
             $ext = strtolower($request->file('file')->getClientOriginalExtension());
@@ -166,5 +173,27 @@ class KnowledgeController extends Controller
     protected function categoryOptions()
     {
         return AiKnowledgeCategory::orderBy('sort')->pluck('name', 'id');
+    }
+
+    /** امضای محتوا: PDF با %PDF-، DOCX = ZIP دارای word/document.xml، TXT = متن بدون بایت NUL */
+    public static function contentMatchesExtension(string $path, string $ext): bool
+    {
+        $head = (string) @file_get_contents($path, false, null, 0, 8192);
+
+        return match ($ext) {
+            'pdf' => str_contains(substr($head, 0, 1024), '%PDF-'), // طبق مشخصات PDF سرآیند در ۱۰۲۴ بایت اول
+            'docx' => str_starts_with($head, "PK\x03\x04") && (function () use ($path) {
+                $zip = new \ZipArchive;
+                if ($zip->open($path) !== true) {
+                    return false;
+                }
+                $ok = $zip->locateName('word/document.xml') !== false;
+                $zip->close();
+
+                return $ok;
+            })(),
+            'txt' => $head === '' || ! str_contains($head, "\0"),
+            default => false,
+        };
     }
 }

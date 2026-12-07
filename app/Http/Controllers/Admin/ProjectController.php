@@ -106,7 +106,7 @@ class ProjectController extends Controller
             ->get(['id', 'code', 'title']);
 
         $candidates = User::where('status', 'active')->orderBy('fullname')
-            ->get(['id', 'code', 'fullname']);
+            ->get(['id', 'fullname']);
 
         return view('admin.projects.show', [
             'project'      => $project,

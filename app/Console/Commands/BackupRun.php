@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Services\Core\AuditService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\Process\Process;
+use Throwable;
 
 /*
 | فاز ۸ — پشتیبان‌گیری سفارشی (سند ۰۲ §۷: دستور backup:run + مستند بازیابی)
@@ -13,7 +15,8 @@ use Illuminate\Support\Facades\DB;
 |   storage-files/        — کپی فایل‌های storage/app (به‌جز خود backups)
 |   manifest.json         — زمان، درایور، اندازه، تعداد فایل، فاز برنامه
 | نگهداری: پیش‌فرض ۷ نسخه آخر (--keep)؛ cron روزانه ساعت ۲ بامداد در routes/console.php
-| برای MySQL/MariaDB: mysqldump اگر در PATH باشد اجرا می‌شود؛ در غیر این صورت خطای شفاف.
+| برای MySQL/MariaDB: mysqldump (مسیر از DB_MYSQLDUMP_PATH، پیش‌فرض: mysqldump در PATH)؛ رمز فقط از فایل گزینه موقت
+| (نه خط فرمان/لیست پردازه‌ها)؛ --single-transaction برای snapshot سازگار InnoDB؛ در خطا پیام شفاف.
 */
 class BackupRun extends Command
 {
@@ -55,18 +58,10 @@ class BackupRun extends Command
             }
         } else {
             $dbFile = $dbDir.'/database.sql';
-            $cmd = sprintf(
-                'mysqldump --host=%s --port=%s --user=%s --password=%s %s > %s 2>&1',
-                escapeshellarg(config('database.connections.mysql.host')),
-                escapeshellarg((string) config('database.connections.mysql.port')),
-                escapeshellarg(config('database.connections.mysql.username')),
-                escapeshellarg(config('database.connections.mysql.password')),
-                escapeshellarg(config('database.connections.mysql.database')),
-                escapeshellarg($dbFile),
-            );
-            exec($cmd, $outLines, $exit);
-            if ($exit !== 0 || ! is_file($dbFile) || filesize($dbFile) < 100) {
-                $this->error('mysqldump در دسترس نیست یا ناموفق بود؛ خروجی: '.implode("\n", array_slice($outLines, 0, 3)));
+            $error = $this->dumpMysql((array) config("database.connections.{$driver}"), $dbFile);
+            if ($error !== null) {
+                $this->error('mysqldump ناموفق بود: '.$error);
+                \Illuminate\Support\Facades\File::deleteDirectory($dest); // پوشه ناقص باقی نماند
 
                 return self::FAILURE;
             }
@@ -122,5 +117,51 @@ class BackupRun extends Command
         $this->info("پشتیبان ساخته شد: {$dest} (فایل‌های storage: {$fileCount}) — حذف نسخه‌های قدیمی: {$removed}");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * خروجی mysqldump بدون shell و بدون رمز در خط فرمان. در صورت موفقیت null و در غیر این صورت پیام خطا برمی‌گرداند.
+     */
+    protected function dumpMysql(array $c, string $dbFile): ?string
+    {
+        $binary = (string) config('database.mysqldump_path', 'mysqldump');
+        $q = fn ($v) => '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], (string) $v).'"';
+        $cnf = dirname($dbFile).'/.client-'.bin2hex(random_bytes(6)).'.cnf';
+        $lines = ['[client]', 'user='.$q($c['username'] ?? ''), 'password='.$q($c['password'] ?? '')];
+        if (! empty($c['unix_socket'])) {
+            $lines[] = 'socket='.$q($c['unix_socket']);
+        } else {
+            $lines[] = 'host='.$q($c['host'] ?? '127.0.0.1');
+            $lines[] = 'port='.(int) ($c['port'] ?? 3306);
+        }
+        file_put_contents($cnf, implode(PHP_EOL, $lines).PHP_EOL);
+        @chmod($cnf, 0600);
+
+        try {
+            $process = new Process([
+                $binary,
+                '--defaults-extra-file='.$cnf,     // باید اولین گزینه باشد
+                '--single-transaction', '--quick', '--routines', '--triggers', '--no-tablespaces',
+                '--default-character-set='.($c['charset'] ?? 'utf8mb4'),
+                '--result-file='.$dbFile,
+                (string) ($c['database'] ?? ''),
+            ]);
+            $process->setTimeout(3600)->run();
+        } catch (Throwable $e) {
+            return $e->getMessage().' — مسیر mysqldump را در DB_MYSQLDUMP_PATH تنظیم کنید (مثلاً C:\\xampp8.2\\mysql\\bin\\mysqldump.exe).';
+        } finally {
+            @unlink($cnf);
+        }
+
+        if (! $process->isSuccessful() || ! is_file($dbFile) || filesize($dbFile) < 100) {
+            $err = trim($process->getErrorOutput() ?: $process->getOutput());
+            if ($process->getExitCode() === 127 || $process->getExitCode() === 9009 || $err === '') {
+                $err .= ' — mysqldump پیدا نشد یا اجرا نشد؛ مسیر را در DB_MYSQLDUMP_PATH تنظیم کنید (مثلاً C:\\xampp8.2\\mysql\\bin\\mysqldump.exe).';
+            }
+
+            return mb_substr($err, 0, 500);
+        }
+
+        return null;
     }
 }

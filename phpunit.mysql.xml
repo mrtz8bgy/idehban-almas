@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  مجموعه تست سازگاری MySQL/MariaDB (مثلاً XAMPP)
+  پیش‌نیاز: CREATE DATABASE idehban_almas_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+  اجرا: php artisan test -c phpunit.mysql.xml
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+            <!-- مخصوص SQLite (VACUUM INTO و باز کردن فایل .sqlite)؛ معادل MySQL آن: BackupMysqlTest -->
+            <exclude>tests/Feature/BackupRestoreTest.php</exclude>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <!-- تست‌ها مستقل از مسیر نصب لوکال (مثلاً APP_URL=http://localhost/idehban-almas/public در XAMPP) -->
+        <env name="APP_URL" value="http://localhost" force="true"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="mysql" force="true"/>
+        <!-- پایگاه جداگانه تست؛ هرگز پایگاه اصلی را اینجا قرار ندهید (RefreshDatabase همه جدول‌ها را پاک می‌کند) -->
+        <env name="DB_DATABASE" value="idehban_almas_test" force="true"/>
+        <env name="DB_HOST" value="127.0.0.1"/>
+        <env name="DB_PORT" value="3306"/>
+        <env name="DB_USERNAME" value="root"/>
+        <env name="DB_PASSWORD" value=""/>
+        <!-- XAMPP: C:\xampp8.2\mysql\bin\mysqldump.exe — اگر تنظیم نشود BackupMysqlTest skip می‌شود -->
+        <env name="DB_MYSQLDUMP_PATH" value="mysqldump"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+    </php>
+    <extensions>
+        <bootstrap class="Tests\Support\MySql\ResetAutoIncrementExtension"/>
+    </extensions>
+</phpunit>

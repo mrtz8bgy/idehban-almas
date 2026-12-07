@@ -12,7 +12,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('ai_knowledge_categories', function (Blueprint $table) {
+        // اجرای مجدد امن: اگر اجرای قبلی (مثلاً روی MySQL) نیمه‌کاره مانده باشد، جدول‌های موجود دوباره ساخته نمی‌شوند
+
+        Schema::hasTable('ai_knowledge_categories') || Schema::create('ai_knowledge_categories', function (Blueprint $table) {
             $table->id();
             $table->string('name', 150);
             $table->string('slug', 150)->unique();
@@ -23,7 +25,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('ai_knowledge_documents', function (Blueprint $table) {
+        Schema::hasTable('ai_knowledge_documents') || Schema::create('ai_knowledge_documents', function (Blueprint $table) {
             $table->id();
             $table->foreignId('category_id')->nullable()->constrained('ai_knowledge_categories')->nullOnDelete();
             $table->string('title', 255);
@@ -48,7 +50,7 @@ return new class extends Migration
             $table->index(['is_active', 'visibility', 'status']);
         });
 
-        Schema::create('ai_knowledge_chunks', function (Blueprint $table) {
+        Schema::hasTable('ai_knowledge_chunks') || Schema::create('ai_knowledge_chunks', function (Blueprint $table) {
             $table->id();
             $table->foreignId('document_id')->constrained('ai_knowledge_documents')->cascadeOnDelete();
             $table->unsignedInteger('chunk_index');

@@ -14,9 +14,9 @@ class TextExtractor
     {
         try {
             $text = match ($type) {
-                'pdf'  => (new PdfParser)->parseFile($absolutePath)->getText(),
+                'pdf' => (new PdfParser)->parseFile($absolutePath)->getText(),
                 'docx' => $this->docx($absolutePath),
-                'txt'  => $this->txt($absolutePath),
+                'txt' => $this->txt($absolutePath),
                 default => throw new \InvalidArgumentException('Unsupported type'),
             };
         } catch (AiException $e) {
@@ -46,7 +46,8 @@ class TextExtractor
         }
 
         // پاراگراف و شکست خط → خط جدید؛ سپس حذف تگ‌ها (بدون بارگذاری موجودیت‌های خارجی XML)
-        $xml = preg_replace(['/<w:p[ >]/', '/<w:br\s*\/?>/', '/<w:tab\s*\/?>/'], ["\n<w:p ", "\n", "\t"], $xml) ?? $xml;
+        // (تگ‌ها دست‌نخورده می‌مانند؛ نسخه قبلی `<w:p>` را به `<w:p ` بدون `>` تبدیل می‌کرد و strip_tags کل متن را حذف می‌کرد)
+        $xml = preg_replace(['/<\/w:p>/', '/<w:br\b[^>]*>/', '/<w:cr\b[^>]*>/', '/<w:tab\b[^>]*>/'], ["</w:p>\n", "\n", "\n", "\t"], $xml) ?? $xml;
 
         return html_entity_decode(strip_tags($xml), ENT_QUOTES | ENT_XML1, 'UTF-8');
     }

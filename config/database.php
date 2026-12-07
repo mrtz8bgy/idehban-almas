@@ -58,6 +58,9 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
+            // اختیاری: منطقه زمانی جلسه MySQL (مثلاً +03:30) تا DEFAULT CURRENT_TIMESTAMP با زمان برنامه (Asia/Tehran) یکی شود.
+            // خالی = رفتار قبلی (زمان سرور DB). روی دیتابیسی که از قبل داده دارد تغییرش ندهید — مقادیر TIMESTAMP موجود جابه‌جا خوانده می‌شوند. (docs/24)
+            'timezone' => env('DB_TIMEZONE') ?: null,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
@@ -78,6 +81,9 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
+            // اختیاری: منطقه زمانی جلسه MySQL (مثلاً +03:30) تا DEFAULT CURRENT_TIMESTAMP با زمان برنامه (Asia/Tehran) یکی شود.
+            // خالی = رفتار قبلی (زمان سرور DB). روی دیتابیسی که از قبل داده دارد تغییرش ندهید — مقادیر TIMESTAMP موجود جابه‌جا خوانده می‌شوند. (docs/24)
+            'timezone' => env('DB_TIMEZONE') ?: null,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
@@ -126,6 +132,12 @@ return [
     | the migrations on disk haven't actually been run on the database.
     |
     */
+
+    /*
+    | مسیر mysqldump برای backup:run (MySQL/MariaDB). پیش‌فرض: از PATH.
+    | XAMPP ویندوز mysql\bin را به PATH اضافه نمی‌کند → DB_MYSQLDUMP_PATH=C:\xampp8.2\mysql\bin\mysqldump.exe
+    */
+    'mysqldump_path' => env('DB_MYSQLDUMP_PATH', 'mysqldump'),
 
     'migrations' => [
         'table' => 'migrations',

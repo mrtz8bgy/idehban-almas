@@ -12,7 +12,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('ai_connections', function (Blueprint $table) {
+        // اجرای مجدد امن: اگر اجرای قبلی (مثلاً روی MySQL) نیمه‌کاره مانده باشد، جدول‌های موجود دوباره ساخته نمی‌شوند
+
+        Schema::hasTable('ai_connections') || Schema::create('ai_connections', function (Blueprint $table) {
             $table->id();
             $table->string('name', 150);
             $table->string('description', 500)->nullable();
@@ -35,7 +37,7 @@ return new class extends Migration
             $table->softDeletes();
         });
 
-        Schema::create('ai_oauth_codes', function (Blueprint $table) {
+        Schema::hasTable('ai_oauth_codes') || Schema::create('ai_oauth_codes', function (Blueprint $table) {
             $table->id();
             $table->char('code_hash', 64)->unique();
             $table->foreignId('connection_id')->constrained('ai_connections')->cascadeOnDelete();
@@ -45,12 +47,12 @@ return new class extends Migration
             $table->string('code_challenge_method', 10)->default('S256');
             $table->json('scopes');
             $table->string('resource', 500);
-            $table->timestamp('expires_at');
+            $table->dateTime('expires_at'); // dateTime: در MariaDB 10.4 ستون timestamp اجباری، ON UPDATE CURRENT_TIMESTAMP ضمنی می‌گیرد
             $table->timestamp('used_at')->nullable();
             $table->timestamps();
         });
 
-        Schema::create('ai_tokens', function (Blueprint $table) {
+        Schema::hasTable('ai_tokens') || Schema::create('ai_tokens', function (Blueprint $table) {
             $table->id();
             $table->foreignId('connection_id')->constrained('ai_connections')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
@@ -59,7 +61,7 @@ return new class extends Migration
             $table->json('scopes');
             $table->string('resource', 500);
             $table->foreignId('parent_id')->nullable()->constrained('ai_tokens')->nullOnDelete();
-            $table->timestamp('expires_at');
+            $table->dateTime('expires_at'); // dateTime: در MariaDB 10.4 ستون timestamp اجباری، ON UPDATE CURRENT_TIMESTAMP ضمنی می‌گیرد
             $table->timestamp('revoked_at')->nullable();
             $table->timestamp('last_used_at')->nullable();
             $table->string('ip', 45)->nullable();
@@ -67,7 +69,7 @@ return new class extends Migration
             $table->index(['connection_id', 'type', 'revoked_at']);
         });
 
-        Schema::create('ai_tools', function (Blueprint $table) {
+        Schema::hasTable('ai_tools') || Schema::create('ai_tools', function (Blueprint $table) {
             $table->id();
             $table->string('name', 80)->unique();
             $table->boolean('is_enabled')->default(true);
@@ -79,7 +81,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('ai_approval_requests', function (Blueprint $table) {
+        Schema::hasTable('ai_approval_requests') || Schema::create('ai_approval_requests', function (Blueprint $table) {
             $table->id();
             $table->string('code', 30)->unique();
             $table->string('tool_name', 80)->index();
@@ -96,12 +98,12 @@ return new class extends Migration
             $table->timestamp('executed_at')->nullable();
             $table->json('result')->nullable();
             $table->string('error_message', 500)->nullable();
-            $table->timestamp('expires_at');
+            $table->dateTime('expires_at'); // dateTime: در MariaDB 10.4 ستون timestamp اجباری، ON UPDATE CURRENT_TIMESTAMP ضمنی می‌گیرد
             $table->timestamps();
             $table->index(['status', 'created_at']);
         });
 
-        Schema::create('ai_tool_executions', function (Blueprint $table) {
+        Schema::hasTable('ai_tool_executions') || Schema::create('ai_tool_executions', function (Blueprint $table) {
             $table->id();
             $table->string('tool_name', 80)->index();
             $table->string('tool_version', 20)->nullable();

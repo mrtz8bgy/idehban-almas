@@ -70,7 +70,7 @@ class PortalTicketController extends Controller
         abort_if(! $customer || $ticket->customer_id !== $customer->id, 403); // محدوده افقی
 
         $ticket->load('category');
-        $messages = $ticket->publicMessages()->with('sender:id,code,fullname')->get();
+        $messages = $ticket->publicMessages()->with('sender:id,fullname')->get();
 
         return view('portal.tickets.show', [
             'ticket'   => $ticket,

@@ -12,7 +12,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('ai_providers', function (Blueprint $table) {
+        // اجرای مجدد امن: اگر اجرای قبلی (مثلاً روی MySQL) نیمه‌کاره مانده باشد، جدول‌های موجود دوباره ساخته نمی‌شوند
+
+        Schema::hasTable('ai_providers') || Schema::create('ai_providers', function (Blueprint $table) {
             $table->id();
             $table->string('name', 100);
             $table->string('driver', 30)->default('openai');        // نوع پیاده‌سازی
@@ -30,7 +32,7 @@ return new class extends Migration
             $table->softDeletes();
         });
 
-        Schema::create('ai_models', function (Blueprint $table) {
+        Schema::hasTable('ai_models') || Schema::create('ai_models', function (Blueprint $table) {
             $table->id();
             $table->foreignId('provider_id')->constrained('ai_providers')->cascadeOnDelete();
             $table->string('model_id', 150);                         // شناسه دقیق از API Provider
@@ -41,7 +43,7 @@ return new class extends Migration
             $table->unique(['provider_id', 'model_id']);
         });
 
-        Schema::create('ai_model_rates', function (Blueprint $table) {
+        Schema::hasTable('ai_model_rates') || Schema::create('ai_model_rates', function (Blueprint $table) {
             $table->id();
             $table->foreignId('model_id')->constrained('ai_models')->cascadeOnDelete();
             $table->decimal('input_per_million', 14, 6);             // هزینه هر یک میلیون توکن ورودی
@@ -54,7 +56,7 @@ return new class extends Migration
             $table->index(['model_id', 'effective_from']);
         });
 
-        Schema::create('ai_usage_logs', function (Blueprint $table) {
+        Schema::hasTable('ai_usage_logs') || Schema::create('ai_usage_logs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('provider_id')->nullable()->constrained('ai_providers')->nullOnDelete();
             $table->foreignId('model_id')->nullable()->constrained('ai_models')->nullOnDelete();
@@ -77,7 +79,7 @@ return new class extends Migration
             $table->index(['purpose', 'created_at']);
         });
 
-        Schema::create('ai_settings', function (Blueprint $table) {
+        Schema::hasTable('ai_settings') || Schema::create('ai_settings', function (Blueprint $table) {
             $table->string('key', 100)->primary();
             $table->text('value')->nullable();
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();

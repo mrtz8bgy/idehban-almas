@@ -22,7 +22,7 @@ class WithdrawalController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $query = WithdrawalRequest::query()->with(['user:id,code,fullname', 'wallet', 'reviewer']);
+        $query = WithdrawalRequest::query()->with(['user:id,fullname', 'wallet', 'reviewer']);
 
         if (! $user->can('withdrawal.request.view_all')) {
             $query->where('user_id', $user->id);

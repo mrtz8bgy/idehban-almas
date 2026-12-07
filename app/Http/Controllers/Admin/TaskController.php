@@ -67,7 +67,7 @@ class TaskController extends Controller
 
         return view('admin.tasks.show', [
             'task'         => $task,
-            'comments'     => $task->comments()->with('user:id,code,fullname')->get(),
+            'comments'     => $task->comments()->with('user:id,fullname')->get(),
             'statuses'     => TaskStatus::cases(),
             'nextStatuses' => collect($task->status->allowedTransitions()),
             'members'      => $task->project?->members()->orderBy('fullname')->get(['users.id', 'users.fullname']) ?? collect(),

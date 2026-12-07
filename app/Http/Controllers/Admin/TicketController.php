@@ -80,11 +80,11 @@ class TicketController extends Controller
     {
         $this->authorize('view', $ticket);
         $ticket->load(['customer', 'opener', 'assignee', 'category', 'assignments.assignee', 'assignments.assigner']);
-        $messages = $ticket->messages()->with('sender:id,code,fullname')->get();
+        $messages = $ticket->messages()->with('sender:id,fullname')->get();
 
         $agents = User::where('status', 'active')
             ->whereHas('roles', fn ($r) => $r->whereIn('name', ['support-agent', 'support-manager', 'tech-manager']))
-            ->orderBy('fullname')->get(['id', 'code', 'fullname']);
+            ->orderBy('fullname')->get(['id', 'fullname']);
 
         return view('admin.tickets.show', [
             'ticket'   => $ticket,

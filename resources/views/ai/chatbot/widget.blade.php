@@ -79,10 +79,10 @@
 (function () {
     'use strict';
     const urls = {
-        session: @json(route('ai.chatbot.session', [], false)),
-        message: @json(route('ai.chatbot.message', [], false)),
-        lead: @json(route('ai.chatbot.lead', [], false)),
-        reset: @json(route('ai.chatbot.reset', [], false)),
+        session: @json(parse_url(route('ai.chatbot.session'), PHP_URL_PATH)),
+        message: @json(parse_url(route('ai.chatbot.message'), PHP_URL_PATH)),
+        lead: @json(parse_url(route('ai.chatbot.lead'), PHP_URL_PATH)),
+        reset: @json(parse_url(route('ai.chatbot.reset'), PHP_URL_PATH)),
     };
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || @json(csrf_token());
     const welcome = @json($chatbotSettings['welcome']);

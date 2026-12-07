@@ -14,7 +14,7 @@ class HomeController extends Controller
         $products = Product::published()
             ->orderBy('sort')
             ->with('category')
-            ->take(6)
+            ->take(12)
             ->get()
             ->each(fn ($p) => $p->min_price = $p->minPrice());
 

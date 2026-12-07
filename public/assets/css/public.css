@@ -350,11 +350,12 @@
 .cta-strip-in .msg svg{width:20px;height:20px;color:var(--gold-2)}
 
 @media(max-width:1020px){
-  .home-prods{grid-template-columns:1fr}
+  .home-prods{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cta-strip-in{flex-direction:column;text-align:center}
   .cta-strip-in .msg{flex-direction:column;gap:8px}
 }
 @media(max-width:640px){
+  .home-prods{grid-template-columns:1fr}
   .hprod-top{flex-direction:column}
   .hprod-img{min-height:150px}
 }

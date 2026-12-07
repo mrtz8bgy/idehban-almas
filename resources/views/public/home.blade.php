@@ -80,7 +80,7 @@
                         <a href="{{ route('public.products.index') }}" class="pub-btn pub-btn-sec">مشاهده همه محصولات ←</a>
                     </div>
                     <div class="prod-grid home-prods">
-                        @forelse($products->take(3) as $product)
+                        @forelse($products as $product)
                             <div class="hprod-card">
                                 <div class="hprod-top">
                                     <div class="hprod-img">@if($product->image_path)<img src="{{ asset($product->image_path) }}" alt="{{ $product->name }}" loading="lazy">@else<x-icon name="diamond"/>@endif</div>

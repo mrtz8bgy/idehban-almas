@@ -3,6 +3,7 @@
 namespace Tests\Feature\Ai;
 
 use App\AI\Services\AiSettings;
+use App\AI\Providers\OpenAiProvider;
 use App\Models\Ai\AiApprovalRequest;
 use App\Models\Ai\AiChatbotSession;
 use App\Models\Ai\AiConversation;
@@ -62,6 +63,18 @@ class AiOperationsTest extends TestCase
     protected function toolCall(string $id, string $name, array $args): array
     {
         return ['role' => 'assistant', 'content' => null, 'tool_calls' => [['id' => $id, 'type' => 'function', 'function' => ['name' => $name, 'arguments' => json_encode($args)]]]];
+    }
+
+    public function test_gpt_6_luna_disables_reasoning_for_chat_completions_tool_calls(): void
+    {
+        $provider = AiProvider::firstOrFail();
+        $driver = new OpenAiProvider($provider);
+
+        $driver->chat('gpt-6-luna', [['role' => 'user', 'content' => 'سلام']], [
+            ['name' => 'get_info', 'description' => 'اطلاعات', 'parameters' => ['type' => 'object', 'properties' => []]],
+        ]);
+
+        $this->assertSame('none', $this->sent[0]['body']['reasoning_effort']);
     }
 
     public function test_assistant_runs_read_tool_then_sensitive_tool_only_creates_approval(): void

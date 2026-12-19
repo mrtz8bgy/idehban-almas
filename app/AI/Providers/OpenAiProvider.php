@@ -50,6 +50,9 @@ class OpenAiProvider implements AiProviderDriver
             $payload['tools'] = array_map(fn ($t) => ['type' => 'function', 'function' => $t], $tools);
             $payload['tool_choice'] = 'auto';
         }
+        if ($tools !== [] && $model === 'gpt-6-luna') {
+            $payload['reasoning_effort'] = 'none';
+        }
         if (isset($options['max_tokens'])) {
             $payload['max_completion_tokens'] = (int) $options['max_tokens'];
         }
